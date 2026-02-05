@@ -1,0 +1,17 @@
+@using Sandbox;
+@using Sandbox.UI;
+@inherits Panel
+@namespace MafiaCity
+
+<root>
+</root>
+
+@code
+{
+    public override void OnMouseWheel(Vector2 vec2)
+    {
+        MafiaPlayer.MouseWheel = Input.Down( "run" ) ? 
+        (vec2.x > 0f ? -0.5f : 0.5f) :
+        (vec2.y > 0f ? 0.5f : -0.5f);
+    }
+}

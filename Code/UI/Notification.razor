@@ -1,0 +1,119 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	Notification {
+		height: 3%;
+		min-height: 3%;
+		width: 100%;
+		flex-shrink: 0;
+		transition: all 0.3s ease-in-out, opacity 0.2s linear;
+		font-color: white;
+		font-family: Calibri;
+        font-size:14px;
+		top: 8%;
+		position: absolute;
+		justify-content: center;
+		
+		.info
+		{
+			background: linear-gradient(to top, black 0%,black 9%,#353535 24%);
+			border-radius: 4px;
+			padding: 4px;
+			box-shadow: 0px 0px 25px 1px rgba(25, 25, 25, 0.9);
+			opacity: 0.95;
+
+			.icon
+			{
+				top: 1px;
+				right: 3px;
+				animation-name: spin;
+				animation-duration: 0.5s;
+				font-family: Material Icons;
+                margin-right:3px;
+			}
+		}
+	}
+
+	@@keyframes spin {
+		from {
+			transform: rotateY(360deg);
+		}
+
+		to {
+			transform: rotateY(0deg);
+		}
+	}
+</style>
+
+<div class="info"><i style="font-color:@(infoColor.Hex);" class=" icon">@infoicon</i> <span style="font-color:@(infoColor.Hex);padding-right:3px;text-shadow: 0 0 2px #000000;"> @(info) </span></div> <!--(".".PadRight((int)Time.Tick/2 % 3,'.'))-->
+@code
+{
+	private static Notification instance;
+
+	float timeLeft = Time.Now + 1f;
+	string info = "";
+	string infoicon = "";
+	Color infoColor = Color.White;
+	//static float svCooldown = 0f;
+
+	public override void Tick()
+	{
+		if (timeLeft < Time.Now)
+		{
+			Delete();
+			return;
+		}
+        StateHasChanged();
+
+		var diff = MathF.Min(timeLeft - Time.Now, 1);
+		Style.Opacity = diff;
+
+		base.Tick();
+	}
+	// protected override int BuildHash()
+	// {
+	// 	return HashCode.Combine(Time.Now);
+	// }
+
+	public static void Notify(string info = "", string infoicon = "info", float timeleft = 5f)
+	{
+		/*if (Game.IsServer)
+			{
+			if (Time.Now < svCooldown)
+				return;
+
+			svCooldown = Time.Now + 0.5f;
+
+			Manager.ServerInfo(To.Everyone); // Everyone or only the owner?
+			return;
+		}*/
+
+		if ((instance == null || !instance.IsValid()) && Game.ActiveScene.GetComponentInChildren<HUD>().Panel.IsValid())
+		{
+			instance?.Delete();
+			instance = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<Notification>();
+		}
+
+		instance.timeLeft = Time.Now + timeleft;
+
+		if (!string.IsNullOrEmpty(info))
+		{
+			instance.info = info;
+			instance.infoicon = infoicon;
+			instance.infoColor = HUD.StringToColor(info);
+			instance.infoColor.a -= 0.1f;
+
+			MusicManager.notifysound = Sound.Play("sounds/ui/notify.sound");
+			MusicManager.notifysound.Volume = 1f;
+		}
+	}
+}

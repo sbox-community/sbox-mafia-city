@@ -1,0 +1,18 @@
+{
+	"Title": "Suit Jacket",
+	"Subtitle": "Black",
+	"Category": "Tops",
+	"SubCategory": "Coats",
+	"Parent": null,
+	"Model": "models/citizen_clothes/jacket/suitjacket/suitjacket.vmdl",
+	"SkinMaterial": null,
+	"EyesMaterial": null,
+	"MaterialGroup": "",
+	"SlotsUnder": "LeftArm, RightArm",
+	"SlotsOver": "Chest",
+	"HideBody": "Chest",
+	"Icon":
+	{
+		"Path": "/clothing_icons/jacket.suit.png"
+	}
+}

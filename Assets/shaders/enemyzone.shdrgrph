@@ -1,0 +1,103 @@
+{
+  "Model": null,
+  "Description": "",
+  "BlendMode": "Opaque",
+  "nodes": [
+    {
+      "_class": "Result",
+      "Albedo": {
+        "Identifier": "4",
+        "Output": "Result"
+      },
+      "Emission": {},
+      "Opacity": {},
+      "Normal": {},
+      "Roughness": {},
+      "Metalness": {},
+      "AmbientOcclusion": {},
+      "DefaultOpacity": 1,
+      "DefaultRoughness": 1,
+      "DefaultMetalness": 0,
+      "DefaultAmbientOcclusion": 1,
+      "Identifier": "0",
+      "Position": "704,-128"
+    },
+    {
+      "_class": "TextureSampler",
+      "Coords": {
+        "Identifier": "5",
+        "Output": "Result"
+      },
+      "Texture": "materials/particles/cable/cable001_normal_psd_927e5e7f.generated.vtex",
+      "Sampler": {},
+      "UI": {
+        "Name": "",
+        "Default": "1,1,1,1",
+        "SrgbRead": true,
+        "PrimaryGroup": {
+          "Name": ""
+        },
+        "SecondaryGroup": {
+          "Name": ""
+        }
+      },
+      "Identifier": "1",
+      "Position": "320,-160"
+    },
+    {
+      "_class": "Time",
+      "Identifier": "2",
+      "Position": "-128,16"
+    },
+    {
+      "_class": "TextureCoord",
+      "UseSecondaryCoord": false,
+      "Tiling": "1,1",
+      "Identifier": "3",
+      "Position": "-128,-64"
+    },
+    {
+      "_class": "Multiply",
+      "A": {
+        "Identifier": "1",
+        "Output": "Result"
+      },
+      "B": {
+        "Identifier": "6",
+        "Output": "Result"
+      },
+      "DefaultA": 0,
+      "DefaultB": 1,
+      "Identifier": "4",
+      "Position": "544,-96"
+    },
+    {
+      "_class": "PolarCoordinates",
+      "Coords": {
+        "Identifier": "3",
+        "Output": "Result"
+      },
+      "Center": {
+        "Identifier": "2",
+        "Output": "Result"
+      },
+      "RadialScale": {},
+      "LengthScale": {},
+      "DefaultCenter": "0.5,0.5",
+      "DefaultRadialScale": 1,
+      "DefaultLengthScale": 1,
+      "Identifier": "5",
+      "Position": "80,-80"
+    },
+    {
+      "_class": "Float4",
+      "Name": "",
+      "Value": "1,0,0,1",
+      "UI": {
+        "Type": "Color"
+      },
+      "Identifier": "6",
+      "Position": "320,96"
+    }
+  ]
+}

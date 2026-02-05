@@ -1,0 +1,196 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	LeftBar {
+		width: 13%;
+		height: 100%;
+		position: absolute;
+		left: -50%;
+		background: linear-gradient(to top, #232526, #7d7d7d);
+		border-right-width:1px;
+		border-color: rgba(25, 25, 25, 0.6);
+		box-shadow: 0px 0px 15px 2px rgba(25, 25, 25, 0.9);
+		flex-direction:column;
+		transition: left 0.25s ease-in-out;
+
+
+		&.Open{
+			transition: left 0.25s ease-in-out;
+			left: 0%;
+		}
+
+		&.Close {
+			transition: left 0.4s ease-in-out;
+			left:-50%;
+		}
+		
+		.icon{
+			font-family: Material Icons;
+		}
+
+		.bossPortrait{
+			width: 100%;
+			height: 36.5%;
+			justify-content:center;
+			align-content:center;
+			align-items:center;
+			flex-direction:column;
+			flex-shrink:0;
+
+			.image{
+				width: 100%;
+				height: 100%;
+				background-repeat: no-repeat;
+				background-size: 300px 352px;
+			}
+			.name{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: corleone;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, #2b1d1d);
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #946262;
+				padding:4px;
+				top:-2px;
+			}
+			.nameCaptured{
+				width:100%;
+				justify-content:center;
+				font-size: 30px;
+				font-family: corleone;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, gray);
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: white;
+				padding:4px;
+				top:-2px;
+			}
+		}
+		.cityInfo{
+			width:100%;
+			height:63.5%;
+			flex-direction:column;
+
+			.cityName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, #414345);
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:12px;
+			}
+
+			.cityPopulation{
+				width:100%;
+				justify-content:center;
+				font-size: 16px;
+				font-family: Calibri;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, #414345);
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:2px;
+			}
+		}
+	}
+</style>
+
+@if (!string.IsNullOrEmpty(cityName)){
+	<div class="bossPortrait">
+		<div class="image" style="background: url('@(image)');"></div><div class="@(Map.maps[cityNameLower].isCaptured ? "nameCaptured" : "name")">@(string.IsNullOrEmpty(cityNameLower) ? "" : (Map.maps[cityNameLower].isCaptured ? BossEntity.myBoss.info.name : BossEntity.bossInfo[Map.maps[cityNameLower].boss.name].aka))</div></div>
+	<div class="cityInfo">
+		<div class="cityName">@cityName</div>
+		<div class="cityPopulation">Population: @($"{Map.maps[cityNameLower].population:N0}")</div>
+		<div class="cityPopulation">
+			@if (Map.maps[cityNameLower].isCaptured)
+			{
+				<div>This city is yours</div>
+			}
+			else
+			{
+				<div>Estimated Mafia Members: @($"{((MafiaCityGame.gameData.soldierLimit * Game.Random.Float(1.2f, 1.4f) ) ):N0}")</div> @* (Map.maps[cityNameLower].population *(0.05f * (Map.maps[cityNameLower].boss.power/100f))):N0 *@
+			}
+			</div>
+	</div>
+}
+@if (BossEntity.myBoss != null && BossEntity.myBoss.currentCity != cityNameLower)
+{
+	<Button @onclick=@(()=>{BossEntity.myBoss.GotoCity(cityNameLower);this.CloseMenu();})>Goto City</Button>
+}
+else{
+	@if (BossEntity.myBoss != null && !Map.maps[BossEntity.myBoss.currentCity].isCaptured)
+	{
+		<Button style="height:5%" @onclick=@(()=>OpenWarMenu())>Declare War</Button>
+	}
+	else
+	{
+		<Button @onclick=@(()=>CityMapMenu.OpenMenu(cityName,Map.maps[cityNameLower].bspInfo.Item1,Map.maps[cityNameLower].bspInfo.Item2,Map.maps[cityNameLower].bspInfo.Item3))>View Map</Button>
+	}
+}
+@code {
+
+	string cityName = "";
+	string cityNameLower = "";
+	string image => string.IsNullOrEmpty(cityNameLower) ?  "" : (Map.maps[cityNameLower].isCaptured? BossEntity.bossInfo.First().Value.image : BossEntity.bossInfo[Map.maps[cityNameLower].boss.name].image);
+	bool update = false;
+
+	public void CloseMenu()
+	{
+		RemoveClass("Open");
+		AddClass("Close");
+		Timer.Simple( 0.1f, () =>
+		{
+			if(this != null && this.IsValid())
+				this.Delete();
+		});
+	}
+
+	public void OpenMenu()
+	{
+		Timer.Simple(0.01f, () =>
+		{
+			RemoveClass("Close");
+			AddClass("Open");
+		});
+	}
+	public void UpdateInfo(string mapName)
+	{
+		cityName = mapName?.Length > 0 ? char.ToUpperInvariant(mapName[0]) + mapName[1..] : mapName; // Uppercasing only first character
+		cityNameLower = cityName.ToLower();
+		update = !update;
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(cityName, BossEntity.myBoss != null ? BossEntity.myBoss.currentCity : "");
+	}
+
+	void OpenWarMenu()
+	{
+		if (MafiaCityGame.AnyCityPlacesNotCaptured(cityNameLower))
+		{
+			Notification.Notify("You have to raid all the places of the city!", "warning");
+			return;
+		}
+		if (Map.maps[cityNameLower].boss.name == BossEntity.bossInfo.Last().Key && Mission.GetStage() != 10)
+		{
+			Notification.Notify("You have to down all of the mafia members before attack to this boss!", "warning");
+			return;
+		}
+		CloseMenu();
+		WarMenu.OpenMenu(cityName, BossEntity.bossInfo[Map.maps[cityNameLower].boss.name].image, false, false);
+	}
+}

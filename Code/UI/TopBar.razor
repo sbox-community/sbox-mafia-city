@@ -1,0 +1,324 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	TopBar{
+		width:35%;
+		height:3%;
+		left:32.5%;
+		background: linear-gradient(to top, black 0%,black 9%,#353535 24%);
+		position: absolute;
+		border-radius: 0 0 5px 5px;
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		justify-content: space-evenly;
+		transition: all 0.1s ease-in-out;
+		opacity:0.9;
+        flex-direction:row;
+
+		&:hover{
+			box-shadow: 0px 0px 25px 5px rgba(25, 25, 25, 1);
+			transition: all 0.1s ease-in-out;
+			opacity:1;
+		}
+
+		.icon{
+			font-family: Material Icons;
+			font-size: 20px;
+			font-color:white;
+		}
+
+		.date{
+            /* width:500px; */
+			font-size: 12px;
+			font-color: #b3b3b3;
+			font-family: kirsty;
+			/* min-width:12%;
+			width:12%; */
+            padding:10px;
+            /* margin-left:3px; */
+			justify-content:center;
+			align-items:center;
+			/* top:-2px;
+			left:-3px; */
+			text-shadow: 0px 0px 2px rgba( black, 1 );
+            flex-shrink:0;
+		}
+
+		.backgroundPanel {
+            /* width:100%; */
+			height: 85%;
+			background: linear-gradient(to top, #4f4f4f 0%,#4f4f4f 9%,#3f3f3f 20%);
+			border-radius: 3px 3px 3px 3px;
+			border-color: #424242;
+			border-width:1px;
+			box-shadow: 0px 0px 6px 1px rgba(25, 25, 25, 0.9);
+			margin-left:2px;
+			margin-right:2px;
+			flex-direction:row;
+			flex-grow:1;
+			flex-shrink: 0;
+			/* padding: 0px 5px 0px 5px; */
+			align-items:center;
+			justify-content: center;
+            position: relative;
+		}
+
+		.money{
+			background: url('/materials/ui/cash-icon.png');
+			background-repeat: no-repeat;
+			background-size: 24px 16px; 
+			width:24px;
+			height:75%;
+			align-items:center;
+			left:5px;
+            z-index:1;
+		}
+
+		.money_text{
+			font-size: 14px;
+			font-color: white;
+			font-family:Calibri;
+			font-weight:1000;
+			margin: 0px 0px 0px 10px;
+			text-shadow: 0px 0px 2px rgba( black, 1 );
+		}
+
+		.power {
+			background: url('/materials/ui/pistol2.png');
+			background-repeat: no-repeat;
+			background-size: 24px 16px;
+            width:24px;
+			height: 75%;
+			align-items: center;
+			left: 5px;
+		}
+		.power_text {
+			font-size: 13px;
+			font-color: white;
+			font-family: kirsty;
+			margin: 0px 0px 0px 10px;
+			text-shadow: 0px 0px 2px rgba( black, 1 );
+		}
+
+		.rep {
+			background: url('/materials/ui/boss.png');
+			background-repeat: no-repeat;
+			background-size: 20px 16px;
+            width:24px;
+			height: 75%;
+			align-items: center;
+		}
+
+		.rep_text {
+			font-size: 13px;
+			font-color: #c2c2c2;
+			font-family: kirsty;
+			font-weight:1000;
+			margin: 0px 0px 0px 5px;
+			text-shadow: 0px 0px 2px rgba( black, 1 );
+		}
+
+		.pol {
+			background: url('/materials/ui/mafia2.png');
+			background-repeat: no-repeat;
+			background-position-y:-2px;
+			background-size: 25px 21px;
+            width:24px;
+			height: 75%;
+			align-items: center;
+		}
+
+		.pol_text {
+			font-size: 13px;
+			font-color: white;
+			font-family: kirsty;
+			margin: 0px 0px 0px 5px;
+			text-shadow: 0px 0px 2px rgba( black, 1 );
+		}
+
+		.energy {
+			background: url('/materials/ui/energy.png');
+			background-repeat: no-repeat;
+			background-size: 23px 16px;
+            width:24px;
+			height: 75%;
+			align-items: center;
+			
+		}
+
+		.energy_bar {
+			margin: 0px 0px 0px 5px;
+			border-color: orange;
+			border-width: 1px;
+			width:100px;
+			height:77%;
+			border-radius: 3px 3px 3px 3px;
+
+			.energy_bar_inside {
+				background-color: orange;
+				width:100%;
+				height:100%;
+				justify-content:center;
+				transition: all 0.1s ease-in-out;
+				overflow:hidden;
+                align-items:center;
+
+				.energy_bar_inside_text {
+					min-width:20%;
+					font-size: 10px;
+					font-family: kirsty;
+					font-color: #a15e00;
+					top:1px;
+				}
+			}
+		}
+        .popupevent{
+            position:absolute;
+            width:100%;
+            height:100%;
+            z-index:4;
+        }
+        .hovericon{
+            &:hover{
+                filter: brightness(0.25);
+            }
+        }
+		.Popup{
+			position:absolute;
+			width:150px;
+			height:300px;
+			background: linear-gradient(to bottom, black 0%,black 1%,#353535 3%);
+			box-shadow: 0px 0px 25px 1px rgba(25, 25, 25, 0.9);
+			border-radius: 3px 3px 3px 3px;
+			border-color: #232526;
+			border-width: 1px;
+			top:100%;
+		}
+		.Paused{
+			position:absolute;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(to bottom, #232526, #414345);
+			opacity:0.9;
+		}
+	}
+</style>
+
+<div class="icon hovericon" style="margin:5px;" @onclick=@(()=>MiniMainMenu.OpenMenu())>list</div>
+<div class="icon hovericon" style="margin:5px;" @onclick=@(()=>MafiaCityGame.PauseToggle())>@(MafiaCityGame.paused ? "paused" : "play_arrow")</div>
+<div class="icon hovericon" style="font-color:#96bfff;margin:5px;" @onclick=@(()=>MafiaCityGame.WaterToggle())>water</div>
+<div class="date">@((new DateTime(1945, 1, 1) + MafiaCityGame.GetTime()).ToString("dd/MM/yyyy"))</div>
+<div class="backgroundPanel">
+    <div @onmouseover=@((PanelEvent e)=>showPopup("money", e)) @onmouseout=@(()=>hidePopup()) class="popupevent"></div>
+	<div class="money"></div>
+	<div class="money_text" style="font-color:@(MafiaCityGame.gameData.money > 0 ? "#2cb85d": "#ba0000")">@(MafiaCityGame.gameData.money.KiloFormat()) $ <div style="margin-left:5px;font-color:@(MafiaCityGame.gameData.moneyEarn > 0 ? "#2cb85d": "#ba0000")"> ( @(MafiaCityGame.gameData.moneyEarn > 0 ? "+" : "-")@MafiaCityGame.gameData.moneyEarn.KiloFormat())</div></div>
+</div>
+<div class="backgroundPanel">
+    <div @onmouseover=@((PanelEvent e)=>showPopup("power", e)) @onmouseout=@(()=>hidePopup()) class="popupevent"></div>
+	<div class="power"></div>
+	<div class="power_text" style="font-color:@(MafiaCityGame.gameData.power > 0 ?  (MafiaCityGame.gameData.power > 50 ? "#2cb85d": "#ffbf00"): "#ba0000")">@(MafiaCityGame.gameData.power)</div>
+</div>
+<div class="backgroundPanel">
+    <div @onmouseover=@((PanelEvent e)=>showPopup("reputation", e)) @onmouseout=@(()=>hidePopup()) class="popupevent"></div>
+	<div class="rep"></div>
+	<div class="rep_text">@(Mission.GetLevel() > 7 ? "Boss" : Mission.GetLevel() > 3 ? "Underboss" : "Caporegime")</div>
+</div>
+<div class="backgroundPanel">
+    <div @onmouseover=@((PanelEvent e)=>showPopup("political", e)) @onmouseout=@(()=>hidePopup()) class="popupevent"></div>
+	<div class="pol"></div>
+	<div class="pol_text" style="font-color:@(MafiaCityGame.gameData.political > 75 ?  "#2cb85d":MafiaCityGame.gameData.political > 25 ? "orange": "#ba0000")">@(MafiaCityGame.gameData.political)%</div>
+</div>
+<div class="backgroundPanel">
+    <div @onmouseover=@((PanelEvent e)=>showPopup("energy", e)) @onmouseout=@(()=>hidePopup()) class="popupevent"></div>
+	<div class="energy"></div>
+	<div class="energy_bar"><div class="energy_bar_inside" style="width:@(MafiaCityGame.gameData.energy)%"><div class="energy_bar_inside_text">@(MafiaCityGame.gameData.energy)%</div></div></div>
+</div>
+
+@code{
+
+	static Panel? activePopup;
+	static string activePopupTitle = "";
+
+	void showPopup(string title, PanelEvent e)
+	{
+		if(activePopup is null || activePopupTitle != title )
+		{
+			if (activePopup is not null)
+				activePopup.Delete();
+
+			activePopup = e.This.AddChild<Panel>();
+			activePopup.SetClass("Popup", true);
+			activePopup.Style.FlexDirection = FlexDirection.Column;
+
+			var img = activePopup.AddChild<Panel>();
+			img.Style.Width = Length.Fraction(1f);
+			img.Style.Height = Length.Fraction(1f);
+
+			var info = activePopup.AddChild<Label>();
+			info.Style.Width = Length.Fraction(1f);
+			info.Style.Height = Length.Fraction(1f);
+			info.Style.Padding = Length.Pixels(10f);
+			info.Style.FontSize = Length.Pixels(13f);
+			info.Style.FontColor = Color.White;
+			info.Style.FontFamily = "Tahoma";
+			info.Style.Set("text-shadow: 0px 0px 1px rgba( black, 1 );");
+
+			// Localization is not working?
+			if (title == "energy")
+			{
+				img.Style.Set($"background-position:10px 5px;background-repeat: no-repeat;background-size: 128px 128px;background-image:url('/materials/ui/energy.png')");
+				info.Text = "Energy is the depletion of your strength in response to your actions. For example, if you rob a car or extort money, you will run out of energy.";
+			}
+			else if (title == "political")
+			{
+				img.Style.Set($"background-position:10px 5px;background-repeat: no-repeat;background-size: 128px 128px;background-image:url('/materials/ui/mafia2.png')");
+				info.Text = "Diplomacy represents its relations with the state, through the statesmen you bribe within the state, your mafia affairs will be so much easier.";
+			}
+			else if (title == "reputation")
+			{
+				img.Style.Set($"background-position:10px 5px;background-repeat: no-repeat;background-size: 128px 128px;background-image:url('/materials/ui/boss.png')");
+				info.Text = "Mafias are divided according to their positions, Caporegime, Underboss and Boss. \n\nCaporegimes are ranking 'made' members of a family who lead a crew of soldiers.\n\nUnderbosses are powerful second-in-command, could be a family member, such as a son being groomed to one day take over the business. \n\nBosses are undisputed leaders of the crime family.";
+				img.Style.Height = Length.Fraction(0.32f);
+				activePopup.Style.Height = Length.Pixels(450f);
+			}
+			else if (title == "power")
+			{
+				img.Style.Set($"background-position:10px 6px;background-repeat: no-repeat;background-size: 128px 108px;background-image:url('/materials/ui/pistol2.png')");
+				info.Text = "Power represents the military power of your mafia. Your military power alone is not enough to dominate others, you need to have money and political power.";
+				img.Style.Height = Length.Fraction(0.75f);
+				activePopup.Style.Height = Length.Pixels(250f);
+			}
+			else if (title == "money")
+			{
+				img.Style.Set($"background-position:10px 10px;background-repeat: no-repeat;background-size: 128px 96px;background-image:url('/materials/ui/cash-icon.png')");
+				info.Text = "Money is undoubtedly the most necessary tool, every door is open for you if you can afford it.";
+				activePopup.Style.Height = Length.Pixels(200f);
+			}
+		}
+	}
+
+	static void hidePopup()
+	{
+		if (activePopup is not null)
+        {
+			activePopup.Delete();
+            activePopup = null;
+        }
+
+		activePopupTitle = "";
+
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(MafiaCityGame.GetTime(), MafiaCityGame.paused, MafiaCityGame.gameData.money, MafiaCityGame.gameData.energy);
+	}
+
+}

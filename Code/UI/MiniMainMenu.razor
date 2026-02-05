@@ -1,0 +1,96 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MiniMainMenu {
+		width: 15%;
+		height: 32.5%;
+		left:43.5%;
+		top:30%;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s ease-out;
+		transform: scale(0);
+		z-index:9999;
+
+		&.Open{
+			transform: scale(1);
+		}
+
+		&.Close{
+			transform: scale(0);
+		}
+	}
+</style>
+
+<Button style="height:40%" @onclick=@(()=>CloseMenu())>Continue</Button>
+<Button @onclick=@(()=>OpenSaveMenu())>Save</Button>
+<Button @onclick=@(()=>{MafiaCityGame.SaveGame($"QuickSave_{((new DateTime(1945, 1, 1) + MafiaCityGame.GetTime()).ToString("dd-MM-yyyy"))}_[{DateTime.Now.ToString("dd-MM-yyyy HH-mm")}]");CloseMenu();})>Quick Save</Button>
+<Button @onclick=@(()=>OpenLoadMenu())>Load</Button>
+<Button @onclick=@(()=>Quit())>Quit</Button>
+<div style="font-family:Roboto;font-size:10px;font-color:gray;margin-top:2px;justify-content:space-between"><div style="margin-left:4px;">sbox.Community</div><div style="margin-right:4px;">v1.0 [GameJam]</div></div>
+
+@code {
+	public static MiniMainMenu? minimainmenu;
+
+	public static void OpenMenu()
+	{
+		if (minimainmenu is null ){
+			MafiaCityGame.paused = true;
+			minimainmenu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<MiniMainMenu>();
+			Timer.Simple(0.01f, () =>
+			{
+				(minimainmenu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public static void CloseMenu()
+	{
+		if (minimainmenu is not null && minimainmenu is Panel && (minimainmenu as Panel).IsValid())
+		{
+			(minimainmenu as Panel).RemoveClass("Open");
+			(minimainmenu as Panel).SetClass("Close", true);
+			MafiaCityGame.paused = false;
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (minimainmenu is not null && minimainmenu is Panel && (minimainmenu as Panel).IsValid())
+				{
+					minimainmenu.Delete();
+					minimainmenu = null;
+				}
+			});
+
+		}
+	}
+
+	public static void OpenSaveMenu()
+	{
+		CloseMenu();
+		SaveMenu.OpenMenu();
+	}
+
+	public static void OpenLoadMenu()
+	{
+		CloseMenu();
+		LoadMenu.OpenMenu();
+	}
+    public static void Quit()
+	{
+		Game.Close();
+	}
+}

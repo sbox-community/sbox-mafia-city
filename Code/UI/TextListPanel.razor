@@ -1,0 +1,61 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	TextListPanel {
+		width: 100%;
+		height: 100%;
+
+		.list{
+			width: 100%;
+			height: 100%;
+			flex-direction: column;
+			font-family: Tahoma;
+			padding: 6px;
+			font-size: 14px;
+			overflow: scroll;
+		}
+	}
+</style>
+<div @ref="list" class="list"></div>
+<ScrollBar @ref="scrollBar"></ScrollBar>
+@code {
+	ScrollBar scrollBar { get; set; }
+	Panel list { get; set; }
+	public void AddText(string text, Color color, Color shadow, bool addDate = false, bool addHistory = false)
+	{
+		foreach(var t in text.Split("\n"))
+		{
+			if (string.IsNullOrEmpty(t) || string.IsNullOrWhiteSpace(t))
+				continue;
+
+			var p = list.AddChild<Label>();
+			p.Style.MinHeight = Length.Fraction(0.09f);
+			//p.Style.Height = Length.Fraction(0.09f);
+			p.Text = $"{(addDate ? $"[{ ((new DateTime(1945, 1, 1) + MafiaCityGame.GetTime()).ToString("dd/MM/yyyy"))}] ":"")}{t}";
+			p.Style.FontColor = color;
+			p.Style.Set($"text-shadow: 0px 0px 1px {shadow.Hex};word-break:break-all");
+		}
+
+		if (addHistory)
+			MafiaCityGame.AddHistory(text);
+	}
+	public void TryToScroll() {
+		list.TryScrollToBottom();
+		list.ScrollOffset = list.ScrollSize*2f;
+	}
+
+	protected override void OnAfterTreeRender(bool firstTime)
+	{
+		if (firstTime)
+			scrollBar.list = this.list;
+	}
+}

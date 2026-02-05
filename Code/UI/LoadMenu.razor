@@ -1,0 +1,91 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	LoadMenu {
+		width: 15%;
+		height: 24%;
+		left:43.5%;
+		top:30%;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s ease-out;
+		transform: scale(0);
+		z-index:9999;
+
+		&.Open{
+			transform: scale(1);
+		}
+
+		&.Close{
+			transform: scale(0);
+		}
+
+		.textEntry{
+			width:100%;
+			height:15%;
+			background: linear-gradient(to bottom, #7f7f7f, #bdbdbd);
+			margin: 5px 0 0 0;
+			padding:3px;
+			font-family: Calibri;
+		}
+	}
+</style>
+
+<div style="margin:5 5 -5 5;flex-direction:column"><LoadsList @ref="loadsList"></LoadsList></div>
+
+<Button @onclick=@(()=>LoadGame())>Load</Button>
+<Button style="height:20%" @onclick=@(()=>CloseMenu())>Close</Button>
+
+@code {
+	public static LoadMenu? loadmenu;
+	public LoadsList loadsList { get; set; }
+
+	public static void OpenMenu()
+	{
+		if (loadmenu is null ){
+			MafiaCityGame.paused = true;
+			loadmenu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<LoadMenu>();
+			Timer.Simple(0.01f, () =>
+			{
+				(loadmenu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public static void CloseMenu()
+	{
+		if (loadmenu is not null && loadmenu is Panel && (loadmenu as Panel).IsValid())
+		{
+			(loadmenu as Panel).RemoveClass("Open");
+			(loadmenu as Panel).SetClass("Close", true);
+			MafiaCityGame.paused = false;
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (loadmenu is not null && loadmenu is Panel && (loadmenu as Panel).IsValid())
+				{
+					loadmenu.Delete();
+					loadmenu = null;
+				}
+			});
+		}
+	}
+	public static void LoadGame(){
+		if(MafiaCityGame.LoadSave(loadmenu.loadsList.selectedLoad))
+		    CloseMenu();
+	}
+}

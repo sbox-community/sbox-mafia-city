@@ -1,0 +1,106 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using System.Linq;
+@using System.Collections.Generic;
+@namespace MafiaCity
+@inherits PanelComponent
+
+<style>
+    Place3DPanel {
+        width: 3000px;
+        height: 3000px;
+        opacity: 0;
+        align-items: center;
+        background: linear-gradient(to top, black 0%,black 9%,#353535 34%);
+        border-width: 20px;
+        border-color: rgba(0, 0, 0, 0.3);
+        border-radius: 50px;
+        position:relative;
+        
+        .placePortrait
+        {
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-content: center;
+            align-items: center;
+            flex-direction: column;
+            flex-shrink: 0;
+            .image
+
+        {
+            width: 100%;
+            height: 100%;
+            background: url('@image');
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        .name {
+            position:absolute;
+            width: 100%;
+            justify-content: center;
+            font-size: 250px;
+            font-family: Sheepman;
+            text-shadow: 0px 0px 3px rgba( black, 1 );
+            background: linear-gradient(to bottom, #2b1d1d);
+            box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+            font-color: white;
+            //top: 90%;
+            justify-content: center;
+            opacity:0.9;
+        }
+
+    }
+    }
+</style>
+<div class="placePortrait"><div class="image"></div><div class="name">@name</div></div>
+@code
+{
+    public string name = "";
+    Angles CurrentDirection = Angles.Zero;
+    public GameObject ent;
+    float dist = 2000f * 2000f;
+    public string image = "/materials/ui/Places/place_template.png";
+
+    public Place3DPanel()//GameObject ent, string name
+    {
+        // this.ent = ent;
+        // this.name = name;
+        // this.image = PlaceEntity.placeInfo[name].image;
+
+        // PanelBounds = new Rect(0, -80, 3000, 3000);
+    }
+
+    protected override void OnUpdate()
+    {
+        base.OnUpdate();
+
+        // Don't tidy up here, it's the owner's responsibility
+        if (!ent.IsValid())
+            return;
+
+        if (ent.WorldPosition.DistanceSquared(MafiaCityGame.Camera.WorldPosition) > dist)
+        {
+            Panel.Style.Display = DisplayMode.None;
+            return;
+        }
+        else
+            Panel.Style.Display = DisplayMode.Flex;
+
+        CurrentDirection = Angles.Lerp(CurrentDirection, MafiaCityGame.Camera.WorldRotation.Angles(), RealTime.Delta * 4.0f);
+
+        var DownTrace = Game.ActiveScene.Trace.Ray(ent.WorldPosition, ent.WorldPosition + Vector3.Up * 100.0f + Vector3.Backward * 150f + Vector3.Right * 60).Run();//WithoutTags( "golf_ball" ).
+
+        // ent.WorldPosition = DownTrace.EndPosition + Vector3.Up * 9f;
+
+        //var forward = Angles.AngleVector( CurrentDirection );
+        //var right = Vector3.Cross( forward, Vector3.Up );
+
+        //Position += right * 8.0f;
+        // ent.WorldRotation = Rotation.From(CurrentDirection) * Rotation.FromYaw(180) * Rotation.FromPitch(270) * Rotation.From(DownTrace.Normal.EulerAngles);
+
+        Panel.Style.Opacity = MathX.Remap(ent.WorldPosition.DistanceSquared(MafiaCityGame.Camera.WorldPosition), dist / 4, dist, 0.85f, 0f);
+
+    }
+}

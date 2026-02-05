@@ -1,0 +1,388 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	GameOver {
+		width: 100%;
+		height: 100%;
+		transition: all 3s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+		order:9999;
+		background-color:black;
+		justify-content:center;
+		align-content:center;
+		align-items:center;
+		align-self:center;
+		position:absolute;
+		flex-direction: column;
+
+		&.Open{
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+
+		.Boss {
+			width: 15%;
+			height: 34%;
+			background: url('@(BossEntity.bossInfo["The Godfather"].image)');
+			background-repeat: no-repeat;
+			background-size: cover;
+		}
+
+		.BossEman {
+			width: 15%;
+			height: 34%;
+			background: url('@(BossEntity.bossInfo["Emanuele Martini"].image)');
+			background-repeat: no-repeat;
+			background-size: cover;
+		}
+
+		.BossEnd {
+			width: 15%;
+			height: 34%;
+			background: url('materials/ui/end.png');
+			background-repeat: no-repeat;
+			background-size: cover;
+		}
+
+		.BossEndTerry {
+			width: 15%;
+			height: 34%;
+			background: url('@(BossEntity.bossInfo["Terry Corleone"].image)');
+			background-repeat: no-repeat;
+			background-size: cover;
+		}
+
+		.BossEndCorleone {
+			width: 15%;
+			height: 34%;
+			background: url('materials/ui/donend.jpg');
+			background-repeat: no-repeat;
+			background-size: contain;
+		}
+
+		.BossEndCorleone2 {
+			width: 15%;
+			height: 34%;
+			background: url('materials/ui/Bosses/alpacino.png');
+			background-repeat: no-repeat;
+			background-size: contain;
+		}
+
+		.Section{
+			text-align:center;
+			width:100%;
+			flex-direction:column;
+			justify-content: center;
+			align-content: center;
+			align-items: center;
+			align-self: center;
+			margin-bottom: 10%;
+			margin-top: 2%;
+
+			.Message{
+				font-size: 18px;
+				font-family: Candara;
+				font-color: rgba(255,255,255,0.8);
+				margin:10px;
+				text-shadow:0 0 4px rgba(1,1,1,1);
+			}
+		}
+
+	}
+</style>
+
+@if (badending)
+{
+	@if (stage == 1)
+	{
+		<div class="Boss"></div>
+	}
+	else
+	{
+		<div class="BossEnd"></div>
+	}
+}
+else
+{
+	@if (stage == 1 || stage == 3)
+	{
+		<div class="BossEman"></div>
+	}
+	else if (stage == 2 || stage == 6 || stage == 9 || stage == 7 || stage == 8)
+	{
+		<div class="BossEndTerry"></div>
+	}
+	else if (stage == 4 || stage == 5)
+	{
+		<div class="Boss"></div>
+	}
+	else if (stage == 10)
+	{
+		<div class="BossEndCorleone2"></div>
+	}
+	else if (stage == 11)
+	{
+		<div class="BossEndCorleone"></div>
+	}
+}
+
+<div class="Section">
+	<div class="Message">@showingMessage</div>
+	@if (!forceWait || message.Length == showingMessage.Length)
+	{
+		<Button style = "margin-bottom:20px;" @onclick =@(() => UpdateInfo()) class="button"> @buttonMessage</Button>
+	}
+</div>
+
+@code {
+	public static GameOver? Menu;
+
+	string message = "";
+	string showingMessage = "";
+	string buttonMessage = "";
+	bool forceWait = false;
+	float frametime = 0;
+	int stage = 0;
+	public bool badending = true;
+
+	public static void OpenMenu(bool badending = true)
+	{
+		HUD.CloseOtherMenus(typeof(GameOver));
+
+		if (Menu is null)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<GameOver>();
+			Menu.badending = badending;
+
+			Timer.Simple(3f, () =>
+			{
+				Menu.UpdateInfo();
+			});
+
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+
+	public void UpdateInfo()
+	{
+		if(badending)
+		{
+			if(stage == 0)
+			{
+				this.message = "Son, the time has come for me to go.. I never died from any bullet but this cancer killed me..";
+				this.buttonMessage = "DON, DONT GO!!";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/24.sound");
+
+			}
+			else if (stage == 1)
+			{
+				this.message = "Son, take good care of this family, I entrust our family to you u u u m mm...";
+				this.buttonMessage = "DON, DON....";
+
+				if (MusicManager.dialogsound != null &&MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/25.sound");
+
+			}
+			else if (stage == 2)
+			{
+				this.message = "GAME OVER, YOU FAILED!\nVisit to sbox.Community!";
+				this.buttonMessage = ":(";
+			}
+			else if (stage == 3)
+			{
+                MafiaCityGame.GameInstance.Pause();
+				MusicManager.StopAll();
+				HUD.MainMenuEnable(true);
+				MainMenu.OpenMenu();
+				CloseMenu();
+			}
+		}
+		else
+		{
+			if (stage == 0)
+			{
+				this.message = "Stop, stop, don't. We can agree to anything. I knew you were wrong. Please stop, please, stop";
+				this.buttonMessage = "......";
+
+				if (MusicManager.dialogsound != null &&MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/m7.sound");
+			}
+			else if (stage == 1)
+			{
+				this.message = "From now on my gun, will have the final word.";
+				this.buttonMessage = "......";
+
+				if (MusicManager.dialogsound != null &&MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/t1.sound");
+			}
+			else if (stage == 2)
+			{
+				this.message = "Noo...., Nooooooooo, Bang.....";
+				this.buttonMessage = "......";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/m8.sound");
+				Timer.Simple(0.85f, () =>
+				{
+					MusicManager.dialogsound = Sound.Play($"sounds/ui/Business/gun1.sound");
+				});
+			}
+			else if (stage == 3)
+			{
+				this.message = "Son, you avenged us. You finished off all those bastards. I'm proud of you.";
+				this.buttonMessage = "At your service Don..";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/26.sound");
+			}
+			else if (stage == 4)
+			{
+				this.message = "I congratulate you. You are the father now, The Godfather is you now.";
+				this.buttonMessage = "Thanks to you, Don.";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/27.sound");
+			}
+			else if (stage == 5)
+			{
+				this.message = " The Godfather - Terry Corleone";
+				this.buttonMessage = "Continue";
+			}
+			else if (stage == 6)
+			{
+				this.message = "After years, in 1955, The Godfather has passed away. And, Terry lived a peaceful life, married and having childs.";
+				this.buttonMessage = "Continue.";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/end1.sound");
+			}
+			else if (stage == 7)
+			{
+				this.message = "But as with every story, this one didn't last, he aged a lot, and managing the family became harder. His son also went to war because of the conflict in his country.";
+				this.buttonMessage = "Continue.";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/end2.sound");
+			}
+			else if (stage == 8)
+			{
+				this.message = "The Solozzo family took advantage of this opportunity, establishes their own dominance in the country. His son, who returned from the war with successes, sees that he has to do his father's job now.";
+				this.buttonMessage = "Continue.";
+
+				if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+					MusicManager.dialogsound.Stop();
+
+				MusicManager.dialogsound = Sound.Play($"sounds/vo/end3.sound");
+			}
+			else if (stage == 9)
+			{
+				this.message = "The Godfather's Son; M.Corleone";
+				this.buttonMessage = "Continue";
+			}
+			else if (stage == 10)
+			{
+                Sandbox.Services.Achievements.Unlock( "alpacino" );
+				this.message = "GAME OVER, YOU WIN\nVisit to sbox.Community!";
+				this.buttonMessage = "YES!";
+			}
+			else if (stage == 11)
+			{
+				MusicManager.StopAll();
+				HUD.MainMenuEnable(true);
+				MainMenu.OpenMenu();
+				CloseMenu();
+			}
+		}
+
+		this.forceWait = true;
+		this.showingMessage = "";
+		stage++;
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+
+		frametime += (float)PerformanceStats.FrameTime;
+
+		if (frametime > 0.05f && Time.Now % Game.Random.Float(0.1f, 1f) < 0.25f && message.Length != showingMessage.Length) //ChatGPT style
+		{
+			showingMessage += message[showingMessage.Length];
+			frametime = 0;
+		}
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(showingMessage);
+	}
+}

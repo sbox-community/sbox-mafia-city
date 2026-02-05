@@ -1,0 +1,52 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MapViewer {
+		width: 100%;
+		height: 100%;
+		align-self:center;
+		justify-content:center;
+		align-content:center;
+		align-items:center;
+		z-index: 9999;
+	}
+</style>
+
+<BSPRenderPanel @ref="renderpanel"></BSPRenderPanel>
+
+@code {
+	public static MapViewer renderglobalpanel { get; set; }
+	BSPRenderPanel renderpanel { get; set; }
+	string baseUrl;
+	string mapName = "";
+	Vector3 position;
+	public void SpawnMap(string baseUrl, string mapName, Vector3 position) {
+		this.baseUrl = baseUrl;
+		this.mapName = mapName;
+		this.position = position;
+		RemoveMap();
+		renderglobalpanel = this;
+		renderpanel.spawnMap(baseUrl, mapName, position);
+	}
+	public void RemoveMap()
+	{
+		MapParser.Manager.removeAllMap(); //verify
+
+		if (renderglobalpanel is not null && renderglobalpanel.IsValid())
+		{
+			renderglobalpanel.Delete();
+			renderglobalpanel = null;
+		}
+		if (MapParser.Notify.notificationPanel != null && MapParser.Notify.notificationPanel.IsValid())
+			MapParser.Notify.notificationPanel.Delete();
+	}
+}

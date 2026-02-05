@@ -1,0 +1,189 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	RightBar {
+		width: 10%;
+		height: 100%;
+		left:90%;
+		opacity: 0.95;
+		position: absolute;
+		flex-direction: column;
+
+		.father{
+			width: 100%;
+			height: 25%;
+			flex-direction:column;
+
+			.image{
+				width: 100%;
+				height: 29%;
+				min-height: 15%;
+				background: url('/materials/ui/Bosses/boss_template.png');
+				background-size: contain;
+				background-repeat: no-repeat;
+				background-position-x: 21%;
+			}
+			
+			.name {
+				font-size: 22px;
+				font-color: rgba(255,255,255,0.7);
+				font-family: corleone;
+				margin: 0.7%;
+				width: 100%;
+				text-align:center;
+				justify-content:center;
+				text-shadow: 0px 0px 2px rgba( black, 1 );
+				background: radial-gradient( rgba(100,100,100,0.8) 0%, rgba(0,0,0,0) 50%);
+
+				&:hover{
+					background: radial-gradient( rgba(100,100,100,1) 0%, rgba(0,0,0,0) 50%);
+					font-color: rgba(255,255,255,0.8);
+				}
+			}
+
+			.mission {
+				width: 100%;
+				font-size: 12px;
+				font-family: Candara;
+				font-color: rgba(5,5,5,0.9);
+				background-color: rgba(125,125,125,0.35);
+				border-radius: 8px 0px 0px 8px;
+				padding:4px;
+				justify-content:center;
+				align-content:center;
+				border-width: 1px;
+				border-color: rgba(0, 0, 0, 0.6);
+				
+				&:hover{
+					background-color: rgba(125,125,125,0.8);
+					font-color: rgba(0,0,0,1);
+				}
+			}
+		}
+
+		.belowSection{
+			width: 100%;
+			height: 75%;
+			flex-direction:column;
+			justify-content:center;
+			align-items: flex-end;
+			transition: all 0.1s ease-in-out;
+			opacity:0.85;
+			
+			&:hover{
+				opacity:0.95;
+			}
+
+			.sidebar {
+				width: 35%;
+				height: 50%;
+				flex-direction:column;
+				flex-shrink:0;
+
+				.mafia{
+					width: 100%;
+					height: 20%;
+					background: url('/materials/ui/RightBar/hat.png');
+					background-size: 75px 49px;
+					background-repeat: no-repeat;
+					background-position: 5% 20%;
+					background-color: rgba(125, 125, 125, 0.35);
+					border-radius: 8px 0px 0px 8px;
+					border-width:2px;
+					border-color: rgba(0, 0, 0, 0.3);
+                    filter: blur(0.5);
+
+					&:hover{
+						background-color: rgba(150, 0, 0, 0.7);
+					}
+				}
+
+				.mafia-True{
+					background-color: rgba(150, 0, 0, 0.8);
+				}
+
+				.money {
+					width: 100%;
+					height: 20%;
+					background: url('/materials/ui/RightBar/money.png');
+					background-size: 75px 49px;
+					background-repeat: no-repeat;
+					background-position: 5% 20%;
+					background-color: rgba(125, 125, 125, 0.35);
+					border-radius: 8px 0px 0px 8px;
+					border-width:2px;
+					border-color: rgba(0, 0, 0, 0.3);
+					margin-top: 4%;
+
+					&:hover
+					{
+						background-color: rgba(0, 150, 0, 0.7);
+					}
+				}
+
+				.money-True{
+					background-color: rgba(0, 150, 0, 0.8);
+				}
+
+				.pawn {
+					width: 100%;
+					height: 35%;
+					background: url('/materials/ui/RightBar/pawn.png');
+					background-size: 75px 125px;
+					background-repeat: no-repeat;
+					background-position: 5% 5%;
+					background-color: rgba(125, 125, 125, 0.35);
+					border-radius: 8px 0px 0px 8px;
+					border-width:2px;
+					border-color: rgba(0, 0, 0, 0.3);
+					margin-top: 4%;
+
+					&:hover
+					{
+						background-color: rgba(255, 255, 255, 0.6);
+					}
+				}
+
+				.pawn-True{
+					background-color: rgba(255, 255, 255, 0.7);
+				}
+
+			}
+		}
+		.belowSection-True {
+			opacity:1;
+		}
+	}
+</style>
+
+<div class="father">
+	<div class="image"></div>
+	<div class="name">The Godfather</div>
+	<div @onclick=@(MissionHistory.OpenMenu) class="mission">
+		@StageBriefInfo.info[Mission.GetStage()]
+	</div>
+</div>
+
+<div class="belowSection belowSection-@(MafiaStuffMenu.Menu is not null || DirtyBusinessMenu.Menu is not null || MissionMenu.Menu is not null)">
+	<div class="sidebar">
+		<div @onclick=@(()=>MafiaStuffMenu.OpenMenu()) class="mafia mafia-@(MafiaStuffMenu.Menu is not null)"></div>
+		<div @onclick=@(()=>DirtyBusinessMenu.OpenMenu()) class="money money-@(DirtyBusinessMenu.Menu is not null)"></div>
+		<div @onclick=@(()=>MissionMenu.OpenMenu()) class="pawn pawn-@(MissionMenu.Menu is not null)"></div>
+	</div>
+</div>
+
+@code {
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(MafiaStuffMenu.Menu, DirtyBusinessMenu.Menu, MissionMenu.Menu, MafiaCityGame.gameData.stage);
+	}
+}

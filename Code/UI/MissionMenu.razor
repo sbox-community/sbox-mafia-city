@@ -1,0 +1,268 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MissionMenu {
+		width: 55%;
+		height: 85%;
+		left:25%;
+		top:10%;
+		position: absolute;
+		background: linear-gradient(to bottom, #5f5f5f, #adadad);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+
+		&.Open{
+			left: 22%;
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			left: 60%;
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 2%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;	
+			text-shadow: none;
+			z-index: 99999;
+		}
+		.bossInfo{
+			width:100%;
+			height:4.5%;
+
+			.bossName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, rgba(25, 25, 25, 0.8));
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:3px;
+			}
+		}
+		.bossList {
+			width: 100%;
+			height: 59%;
+			background-image: url('/materials/ui/MissionMenu/MafiaFamilyTreeTrimmed.png');
+			border-color: rgba(25, 25, 25, 0.5);
+			border-radius: 2px 2px 0px 0px;
+			border-left-width: 1px;
+			border-right-width: 1px;
+			border-top-width: 1px;
+			background-repeat: no-repeat;
+			background-size:contain;
+			background-position:center;
+            position:relative;
+
+			.showBoss{
+				position:absolute;
+				width: 12.5%;
+				height: 28%;
+			}
+		}
+		.Popup{
+			position:absolute;
+			width:160px;
+			height:160px;
+			background-color: rgba(25, 25, 25, 0.5);
+			box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.6);
+			border-radius: 3px 3px 3px 3px;
+			border-color: #232526;
+			border-width: 1px;
+		}
+
+		.bossSelectedInfo {
+			width:100%;
+			height:40%;
+			margin:2%;
+
+			.bossSelectedInfoImage
+			{
+				display:none;
+				width: 20%;
+				height: 100%;
+				background-image: url('/materials/ui/Bosses/boss_template.png');
+				background-repeat: no-repeat;
+				background-size:contain;
+				background-position:center;
+			}
+			.bossSelectedInfoInfo{
+				display:none;
+				width: 75%;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+				align-self:center;
+				text-align:center;
+				font-size:18px;
+				font-family:Candara;
+				text-shadow: 0px 0px 1px rgba( black, 1);
+			}
+		}
+	}
+</style>
+
+<Button @ref="closebutton" class="CloseButton" @onclick=@(()=>CloseMenu())>X</Button>
+<div class="bossInfo">
+	<div class="bossName">Bosses</div>
+</div>
+<div @ref ="bossList" class="bossList">
+	<div class="showBoss" style="left:43.5%;top:1.5%" @onmouseover=@((PanelEvent e)=>showPopup("Emanuele Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:43.65%;top:35%" @onmouseover=@((PanelEvent e)=>showPopup("Andrea Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:69.65%;top:16.5%" @onmouseover=@((PanelEvent e)=>showPopup("Marco Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:2.65%;top:68.5%" @onmouseover=@((PanelEvent e)=>showPopup("Fabio Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:22.65%;top:68.5%" @onmouseover=@((PanelEvent e)=>showPopup("Alessio Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:43.65%;top:68.5%" @onmouseover=@((PanelEvent e)=>showPopup("Riccardo Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:63.65%;top:68.5%" @onmouseover=@((PanelEvent e)=>showPopup("Leonardo Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+	<div class="showBoss" style="left:83.65%;top:68.5%" @onmouseover=@((PanelEvent e)=>showPopup("Francesco Martini", e)) @onmouseout=@(()=>hidePopup())></div>
+
+	@if (BossEntity.bosses.Count > 0)
+	{
+		@if (BossEntity.bosses["Emanuele Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left: 43.5 %; top: 1.5 % "></div>}
+		@if (BossEntity.bosses["Andrea Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:43.65%;top:35%"></div>}
+		@if (BossEntity.bosses["Marco Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:69.65%;top:16.5%"></div>}
+		@if (BossEntity.bosses["Fabio Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:2.65%;top:68.5%" ></div>}
+		@if (BossEntity.bosses["Alessio Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:22.65%;top:68.5%"></div>}
+		@if (BossEntity.bosses["Riccardo Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:43.65%;top:68.5%"></div>}
+		@if (BossEntity.bosses["Leonardo Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:63.65%;top:68.5%"></div>}
+		@if (BossEntity.bosses["Francesco Martini"].info.isDead){<div class="showBoss" style="background-image:url('/materials/ui/x.png');background-size:cover;opacity:0.7;left:83.65%;top:68.5%"></div>}
+	}
+
+</div>
+<div class="bossSelectedInfo">
+	<div @ref="bossSelectedInfoImage" class="bossSelectedInfoImage"></div>
+	<label @ref="bossSelectedInfoInfo" class="bossSelectedInfoInfo"></label>
+</div>
+
+@code {
+	public static MissionMenu? Menu;
+	Panel closebutton { get; set; }
+	Panel bossList { get; set; }
+	Panel bossSelectedInfoImage { get; set; }
+	Label bossSelectedInfoInfo { get; set; }
+
+	static Panel? activePopup;
+	static string activePopupTitle = "";
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(MissionMenu));
+
+		if (WarMenu.onthewar)
+			return;
+
+		if (Menu is null && !MafiaCityGame.paused)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<MissionMenu>();
+
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	void showPopup(string title, PanelEvent e)
+	{
+
+		if (activePopup is null || activePopupTitle != title)
+		{
+			if (activePopup is not null)
+				activePopup.Delete();
+
+			activePopup = bossList.AddChild<Panel>();
+			activePopup.SetClass("Popup", true);
+			activePopup.Style.FlexDirection = FlexDirection.Column;
+			activePopup.Style.ZIndex = -999;
+			activePopup.Style.Left = e.This.ComputedStyle.Left;
+			activePopup.Style.Top = e.This.ComputedStyle.Top;
+			activePopup.Style.JustifyContent = Justify.Center;
+			activePopup.Style.AlignContent = Align.Center;
+			activePopup.Style.AlignItems = Align.Center;
+			activePopup.Style.AlignSelf = Align.Center;
+			activePopup.Style.TextAlign = TextAlign.Center;
+
+			/*var img = activePopup.AddChild<Panel>();
+			img.Style.Width = Length.Fraction(1f);
+			img.Style.Height = Length.Fraction(2f);
+			img.Style.Set("background-repeat: no-repeat;background-size:contain;background-position:center;background-image:url('/materials/boss/boss_template.png');");*/
+
+			var info = activePopup.AddChild<Label>();
+			info.Style.Width = Length.Fraction(1f);
+			info.Style.Height = Length.Fraction(1f);
+			info.Style.Padding = Length.Pixels(10f);
+			info.Style.FontFamily = "corleone";
+			info.Style.FontSize = Length.Pixels(24f);
+			info.Style.TextAlign = TextAlign.Center;
+			info.Style.Set("font-color: rgba( white, 0.7 );text-shadow: 0px 0px 2px rgba( black, 1 );");
+			info.Text = BossEntity.bossInfo[title].aka;
+			info.Style.JustifyContent = Justify.Center;
+			info.Style.AlignContent = Align.Center;
+			info.Style.AlignItems = Align.Center;
+			info.Style.AlignSelf = Align.Center;
+			info.Style.TextAlign = TextAlign.Center;
+
+			bossSelectedInfoInfo.Style.Display = DisplayMode.Flex;
+			bossSelectedInfoImage.Style.Display = DisplayMode.Flex;
+
+			bossSelectedInfoInfo.Text = BossEntity.bossInfo[title].story;
+			bossSelectedInfoImage.Style.Set($"background-image: url('{BossEntity.bossInfo[title].image}');");
+			}
+	}
+
+	static void hidePopup()
+	{
+		if (activePopup is not null)
+			activePopup.Delete();
+
+		activePopupTitle = "";
+
+		Menu.bossSelectedInfoInfo.Style.Display = DisplayMode.None;
+		Menu.bossSelectedInfoImage.Style.Display = DisplayMode.None;
+
+	}
+
+}

@@ -1,0 +1,435 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	DirtyBusinessMenu {
+		width: 20%;
+		height: 45%;
+		left:40%;
+		top:25%;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+
+		&.Open{
+			left: 40%;
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			left: 60%;
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+		.cityInfo{
+			width:100%;
+			height:9%;
+
+			.cityName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, rgba(25, 255, 25, 0.1));
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:3px;
+			}
+		}
+
+		.buySection{
+			width: 100%;
+			height: 100%;
+			justify-content:center;
+			align-content:center;
+			align-items:center;
+			padding:5px;
+			flex-direction:column;
+
+			.buySoldier{
+				width:100%;
+				height:96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction:column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin:4px;
+				top:-5px;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+
+				.image{
+					width: 100%;
+					height: 75%;
+					background-image: url('/materials/ui/DirtyBusinessMenu/mafia_work.png');
+					border-color: rgba(25, 25, 25, 0.5);
+					border-radius: 2px 2px 0px 0px;
+					border-left-width: 1px;
+					border-right-width: 1px;
+					border-top-width: 1px;
+					background-repeat: no-repeat;
+					background-size:cover;
+					background-position:center;
+				}
+				.text{
+					justify-content: center;
+					width: 100%;
+					background-color: rgba(25, 25, 25, 0.6);
+					padding:2px 0 4px 0;
+					font-size:14px;
+					font-family: N_FC_Creactivo_2008;
+					font-color: rgba(255, 255, 255, 0.85);
+					text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+					border-color: rgba(25, 25, 25, 0.3);
+					border-bottom-width:1px;
+					border-right-width:1px;
+					border-left-width:1px;
+				}
+				.info{
+					text-align:center;
+					padding: 2px;
+					font-size:15px;
+					font-family: Calibri;
+					margin:10px;
+				}
+				.stats{
+					font-size: 20px;
+					margin:16px;
+					font-family: N_FC_Creactivo_2008;
+					//font-color: rgba(255, 255, 255, 0.85);
+					//text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+				}
+			}
+			.workingPanel{
+				width: 100%;
+				height: 96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction: column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin: 4px;
+				top: -5px;
+				justify-content: center;
+				align-content: center;
+				align-items: center;
+				overflow:hidden;
+
+				.lowEnergyIndicator{
+					font-size:28px;
+					font-family: Tahoma;
+					font-color: #d9ac30;
+					opacity:0.7;
+					text-shadow: 0px 0px 3px rgba( black, 1 );
+				}
+			}
+			.button {
+				width: 100%;
+				margin-bottom: 3%;
+			}
+			.button_working {
+				width: 100%;
+				margin-bottom: 3%;
+			}
+		}
+	}
+</style>
+
+<Button @ref="closebutton" class="CloseButton" @onclick=@(()=>CloseMenu())>X</Button>
+<div class="cityInfo">
+	<div class="cityName">Dirty Business</div>
+</div>
+
+<div class="buySection">
+	@if (!working)
+	{
+		<div class="buySoldier">
+			<div class="image"></div>
+			<div class="text">The Work</div>
+			<div class="info">"In our line of work, sometimes we have to get our hands dirty to protect our interests and maintain our power. It's just the cost of doing business in this world."</div>
+		</div>
+	}
+	else
+	{
+		<div @ref="workingpanel" class="workingPanel">
+			@if (MafiaCityGame.gameData.energy < 15)
+			{
+				<div @ref="lowenergyindicatorpanel" class="lowEnergyIndicator">Low Energy</div>
+			}
+		</div>
+	}
+	<Button @onclick=@(()=>WorkingToggle()) class="@(working ? "button_working": "button")">@(working ? "Working on Local Business :)" : "Go To Work( ~Energy )") </Button>
+</div>
+
+
+@code {
+	public static DirtyBusinessMenu? Menu;
+	public static bool working = false;
+
+	Panel closebutton { get; set; }
+	Panel workingpanel { get; set; }
+	Panel lowenergyindicatorpanel { get; set; }
+
+	string cityName = "";
+	float timeDelta = 0f;
+
+	class FlyingPanel : Panel
+	{
+		float left = 50f;
+		float top = 100f;
+		float scrollSpeed = 1f;
+		float sinusSpeed = 1f;
+
+		Label? textPanel;
+		bool textPanelShakeEffect = false;
+
+		public FlyingPanel()
+		{
+			left = Game.Random.Int(20, 80);
+			scrollSpeed = Game.Random.Float(35f, 65f);
+			sinusSpeed = Game.Random.Float(0.5f, 2.5f);
+			Style.Width = Length.Fraction(0.1f);
+			Style.Height = Length.Fraction(0.1f);
+			Style.Position = PositionMode.Absolute;
+            Style.Opacity = 0f;
+		}
+		public void updateBG(string bg) => Style.Set($"background-image: url('/materials/ui/Business/{bg}');background-size:contain;background-position:center;background-repeat:no-repeat;");
+
+		public void addMoney(string text, bool profit, bool bigmoney)
+		{
+			textPanel = AddChild<Label>();
+			textPanel.Text = $"{(profit ? "+": "")}{text}$";
+			textPanel.Style.FontColor = profit ? Color.Green.Darken(0.2f) : Color.Red.Darken(0.2f);
+			textPanel.Style.FontSize = 24;
+			textPanel.Style.JustifyContent = Justify.Center;
+			textPanel.Style.TextAlign = TextAlign.Center;
+			textPanel.Style.AlignSelf = Align.Center;
+			textPanel.Style.Position = PositionMode.Absolute;
+			textPanel.Style.Set($"text-shadow:0 0 1px rgba(1,1,1,1);");
+
+			//From https://github.com/sbox-community/sbox-polygon/blob/main/code/PolygonHUD.cs
+			textPanel.Style.TransformOriginX = Length.Fraction(0.5f);
+			textPanel.Style.TransformOriginY = Length.Fraction(0.5f);
+			var tf = new PanelTransform();
+			tf.AddRotation(0, 0, Game.Random.Int(-15,15));
+			textPanel.Style.Transform = tf;
+
+			//if(Game.Random.Int(0,3) == 2)
+			textPanelShakeEffect = bigmoney;
+		}
+
+		public override void Tick()
+		{
+			Style.Left = Length.Percent(left + 10f*MathF.Cos(Time.Now * sinusSpeed));
+			Style.Top = Length.Percent(top);
+            Style.Opacity = 1f;
+
+			top -= scrollSpeed * Time.Delta;
+
+			if (top < -30)
+				Delete();
+
+			if(textPanel is not null)
+			{
+				//From https://github.com/sbox-community/sbox-polygon/blob/main/code/PolygonHUD.cs
+				var fontscale = MathF.Abs(MathF.Cos(Time.Now * 4)).Remap(0f, 1f, 0.85f, 1.25f);
+
+				var tf = new PanelTransform();
+				tf.AddScale(fontscale);
+				tf.AddRotation(0, 0, MathF.Cos(Time.Now * 4)*10f);
+				textPanel.Style.Transform = tf;
+
+				if (textPanelShakeEffect)
+				{
+					textPanel.Style.Left = Game.Random.Float(-0.5f,0.5f)*10f;
+					textPanel.Style.Top = Game.Random.Float(-0.5f, 0.5f)*10f;
+				}
+			}
+		}
+	}
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(DirtyBusinessMenu));
+
+		if (WarMenu.onthewar)
+			return;
+
+		if (Menu is null && !MafiaCityGame.paused)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<DirtyBusinessMenu>();
+			Menu.UpdateInfo(BossEntity.myBoss.currentCity);
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		working = false;
+		MusicManager.SwitchMainMusic();
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	public void UpdateInfo(string mapName)
+	{
+		cityName = mapName?.Length > 0 ? char.ToUpperInvariant(mapName[0]) + mapName[1..] : mapName; // Uppercasing only first character
+	}
+
+	void WorkingToggle()
+	{
+		if (working == false)
+		{
+			if (WarMenu.onthewar)
+			{
+				Notification.Notify("You can't do that when you're at war!");
+				return;
+			}
+			MusicManager.SwitchActionMusic($"illegal{Game.Random.Int(1, 3)}");
+		}
+		else
+			MusicManager.SwitchMainMusic();
+		working = !working;
+	}
+
+	static readonly List<(string, List<string>)> none = new()
+	{
+		{("basebat.png",new(){ { "punch1.sound" }, { "punch2.sound" }, { "punch3.sound" }, { "punch4.sound" }, { "punch5.sound" }, { "punch6.sound" },{ "glass.sound" } })},{("card.png",new(){ { "sheet.sound" } })},{("fire.png",new(){ { "molotov.sound" },{ "glass.sound" } })},{("fist.png",new(){ { "punch1.sound" }, { "punch2.sound" }, { "punch3.sound" }, { "punch4.sound" }, { "punch5.sound" }, { "punch6.sound" } })},{("gear.png",new(){ { "steel1.sound" },{ "steel2.sound" },{ "steel3.sound" },{ "steel4.sound" },{ "steel5.sound" },{ "steel6.sound" } })},{("gun.png",new(){ { "gun1.sound" } ,{ "weapon1.sound" } ,{ "weapon2.sound" } })},{("hat.png",new(){ { "" } })},{("knife.png",new(){ { "knife.sound" } })},{("knuckles.png",new(){  { "punch1.sound" }, { "punch2.sound" }, { "punch3.sound" }, { "punch4.sound" }, { "punch5.sound" }, { "punch6.sound" }  })},{("people1.png",new(){ { "people1.sound" },{ "people2.sound" },{ "people3.sound" },{ "people4.sound" } })},{("people2.png",new(){ { "people1.sound" },{ "people2.sound" },{ "people3.sound" },{ "people4.sound" } })},{("people3.png",new(){ { "people1.sound" },{ "people2.sound" },{ "people3.sound" },{ "people4.sound" } })},{("people4.png",new(){ { "people1.sound" },{ "people2.sound" },{ "people3.sound" },{ "people4.sound" } })},{("people5.png",new(){ { "people1.sound" },{ "people2.sound" },{ "people3.sound" },{ "people4.sound" } })},{("police.png",new(){ { "police.sound" },{ "police2.sound" } })},{("revolver.png",new(){ { "gun1.sound" } })},{("set-of-bullet-holes.png",new(){ { "fire1.sound" },{ "fire2.sound" } ,{ "fire3.sound" } })},{("smoking.png",new(){ { "" } })},{("truck.png",new(){ { "vehicle3.sound" },{ "glass.sound" } })},
+	};
+
+	static readonly List<(string, List<string>)> tier1 = new()
+	{
+		{("bag.png",new(){ { "" } })},{("bomb.png",new(){ { "bomb.sound" } })},{("cannabis.png",new(){ { "" } })},{("car.png",new(){ { "vehicle1.sound" },{ "vehicle2.sound" },{ "glass.sound" } })},{("cheq.png",new(){ { "" } })},{("lock.png",new(){ { "" } })},{("wallet.png",new(){ { "" } })},
+	};
+
+	static readonly List<(string, List<string>)> tier2 = new()
+	{
+		{("gold.png",new(){ { "laugh1.sound" },{ "laugh2.sound" },{ "laugh3.sound" } })},{("money1.png",new(){ { "laugh1.sound" },{ "laugh2.sound" },{ "laugh3.sound" } })},{("money2.png",new(){ { "laugh1.sound" },{ "laugh2.sound" },{ "laugh3.sound" } })},{("safe.png",new(){ { "mafia1.sound" },{ "mafia2.sound" },{ "laugh1.sound" },{ "laugh2.sound" },{ "laugh3.sound" } })},{("safe2.png",new(){ { "laugh1.sound" },{ "laugh2.sound" },{ "laugh3.sound" } })},
+	};
+
+
+	public override void Tick()
+	{
+		base.Tick();
+
+		if (working)
+		{
+			timeDelta += Time.Delta;
+
+			if ( timeDelta > 0.1f)
+			{
+				timeDelta = 0;
+				if (Game.Random.Int(0, 10) == 5)
+				{
+
+					if (Game.Random.Int(0, 3) == 1)
+					{
+						var energy = Game.Random.Int(5, 10);
+
+						if (!MafiaCityGame.CanTakeEnergy(energy))
+							return;
+
+						MafiaCityGame.TakeEnergy(energy);
+
+						var random = tier1[Game.Random.Int(0, tier1.Count - 1)];
+                        var music = random.Item2[Game.Random.Int(0, random.Item2.Count - 1)];
+                        if(music!="")
+						    PlaySound($"sounds/ui/Business/{music}");
+						var money = Game.Random.Int(-150, 750) * Mission.GetLevel();//.Remap(1,10,1,100)
+						MafiaCityGame.gameData.money += money;
+						var p = workingpanel.AddChild<FlyingPanel>();
+						p.updateBG(random.Item1);
+						p.addMoney(money.ToString(), money > 0, false);
+					}
+					else if (Game.Random.Int(0, 3) == 1)
+					{
+						var energy = Game.Random.Int(25, 50);
+
+						if (!MafiaCityGame.CanTakeEnergy(energy))
+							return;
+
+						MafiaCityGame.TakeEnergy(energy);
+
+						var random = tier2[Game.Random.Int(0, tier2.Count - 1)];
+                        var music = random.Item2[Game.Random.Int(0, random.Item2.Count - 1)];
+                        if(music!="")
+						    PlaySound($"sounds/ui/Business/{music}");
+						var money = Game.Random.Int(-500, 2000) * Mission.GetLevel();//.Remap(1,10,1,100)
+						MafiaCityGame.gameData.money += money;
+						var p = workingpanel.AddChild<FlyingPanel>();
+						p.updateBG(random.Item1);
+						p.addMoney(money.ToString(), money > 0, true);
+					}
+					else
+					{
+						var energy = Game.Random.Int(1, 2);
+						if (!MafiaCityGame.CanTakeEnergy(energy))
+							return;
+
+						MafiaCityGame.TakeEnergy(energy);
+
+						var random = none[Game.Random.Int(0, none.Count - 1)];
+                        var music = random.Item2[Game.Random.Int(0, random.Item2.Count - 1)];
+                        if(music!="")
+						    PlaySound($"sounds/ui/Business/{music}");
+						var p = workingpanel.AddChild<FlyingPanel>();
+						p.updateBG(random.Item1);
+					}
+				}
+			}
+			if (lowenergyindicatorpanel != null )
+				lowenergyindicatorpanel.Style.FontSize = 24f + 4 * MathF.Cos(Time.Now*4);
+		}
+	}
+
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(MafiaCityGame.gameData.energy);
+	}
+}

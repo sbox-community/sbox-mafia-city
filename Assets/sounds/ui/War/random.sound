@@ -1,0 +1,28 @@
+{
+  "UI": true,
+  "Volume": "0.36,1.00,1",
+  "Pitch": "0.90,1.10,1",
+  "Decibels": 70,
+  "SelectionMode": "Random",
+  "Sounds": [
+    "sounds/ui/war/glass1.vsnd",
+    "sounds/ui/war/weapon1.vsnd",
+    "sounds/ui/war/weapon2.vsnd",
+    "sounds/ui/war/weapon3.vsnd",
+    "sounds/ui/war/weapon4.vsnd",
+    "sounds/ui/war/weapon5.vsnd",
+    "sounds/ui/war/weapon6.vsnd",
+    "sounds/ui/war/weapon7.vsnd",
+    "sounds/ui/war/weapon8.vsnd",
+    "sounds/ui/war/weapon9.vsnd",
+    "sounds/ui/business/weapon1.vsnd",
+    "sounds/ui/business/weapon2.vsnd",
+    "sounds/ui/business/gun1.vsnd",
+    "sounds/ui/business/fire1.vsnd",
+    "sounds/ui/business/fire2.vsnd",
+    "sounds/ui/business/fire3.vsnd",
+    "sounds/ui/business/bomb.vsnd"
+  ],
+  "MaximumDistance": 1143.9335,
+  "MinimumDistance": 57.196674
+}

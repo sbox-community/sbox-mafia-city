@@ -1,0 +1,362 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@using Sandbox.Html;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	BSPRenderPanel {
+		width: 100%%;
+		height: 100%;
+		justify-content:center;
+		align-content:center;
+		align-items:center;
+
+		.ToggleCameraButton{
+			position:absolute;
+			left:0%;
+			top:0%;
+		}
+		.Loading{
+			position:absolute;
+			font-size:40;
+			font-family: Calibri;
+			font-color:white;
+			text-shadow: 0px 0px 1px rgba( black, 1 );
+			.icon{
+				top: 1px;
+				right: 3px;
+				animation-name: spin;
+				animation-duration: 0.5s;
+				font-family: Material Icons;
+			}
+		}
+	}
+	@@keyframes spin {
+		from {
+			transform: rotate(360deg);
+		}
+		to {
+			transform: rotate(0deg);
+		}
+	}
+</style>
+
+<Button class="ToggleCameraButton" @onclick=@(ToggleCameraMode)>Switch To @(orbitMode ? "Free-Look" : "Orbit-Mode")</Button>
+
+@if (MapParser.Manager.Maps.Count == 0)
+	{
+		<div class="Loading"><i class="icon">replay</i> Loading...</div>
+	}
+
+@code {
+	ScenePanel scenePanel;
+	public SceneWorld world;
+	Orbit orbitCamera;
+	CameraMode CameraController;
+	Vector3 CamPos = default;
+	Angles CamAngles = new(7f, 180f, 0f);
+	float fieldOfView = 90.0f;
+	float targetDistance = 100;
+	bool orbitMode = false;
+	bool rightbutton = false;
+    Scene scene;
+	//bool rightMouse = false;
+
+	public BSPRenderPanel()
+	{
+        // scene = new Scene();
+		// world = scene.SceneWorld;
+
+        world = new SceneWorld();
+
+		orbitCamera = new Orbit(Vector3.Up * 48.0f, Vector3.Backward + Vector3.Down * 0.2f, 100.0f);
+		CameraController = orbitCamera;
+
+		scenePanel = AddChild<ScenePanel>();
+		scenePanel.Camera.World = world;
+		scenePanel.Camera.FieldOfView = 90;
+
+		scenePanel.Style.Width = Length.Fraction(1f);
+		scenePanel.Style.Height = Length.Fraction(1f);
+		scenePanel.Camera.ZFar = 150000;
+		scenePanel.Camera.ZNear = 5;
+		scenePanel.Camera.AmbientLightColor = Color.Gray * 0.01f;
+
+		scenePanel.Camera.Name = "Map Viewer";
+
+		scenePanel.AddEventListener("onclose", () =>
+		{
+			world.Delete();
+		});
+
+        AddEventListener( "onmousewheel", OnMouseWheel );
+	}
+
+	~BSPRenderPanel()
+	{
+		if (world != null)
+		{
+			world.Delete();
+			world = null;
+		}
+		if (scenePanel != null)
+		{
+			scenePanel.Delete();
+			scenePanel = null;
+		}
+	}
+
+	public void spawnMap(string baseUrl, string mapName, Vector3 position)
+	{
+		CamPos = position;
+        
+		var settings = new MapParser.Manager.SpawnParameter()
+			{
+				mapName = $"maps/{mapName}",
+				position = Vector3.Zero,
+				angles = Angles.Zero,
+				removeOthers = true,
+				wadList = new(),
+				wadUrls = new(),
+				owner = Connection.Local,
+				clients = Connection.Local, //Connection.All
+				spawnModels = false, // verify
+				baseUrl = baseUrl,
+				mapUrl = $"{baseUrl}maps/{mapName}",
+				assetparty_version = false,
+				saveFolder = $"goldsrc/",
+				center = new Vector3(0, 0, 100f), // for skybox but idk why
+				sceneWorld = world,
+				customCamera = true
+			};
+
+		MapParser.Manager.mapSpawnViaURL(settings);
+
+        // var go = scene.CreateObject();
+        // go.WorldPosition = new Vector3(0,0,100f);
+        // var skin = go.AddComponent<SkinnedModelRenderer>();
+        // skin.Model =  ResourceLibrary.LoadAsync<Model>( $"models/terry_mafia.vmdl" ).Result;
+        // skin.WorldScale = 1000f;
+
+	}
+
+	public void OnMouseWheel(PanelEvent e)
+	{
+		base.OnMouseWheel((float)e.Value);
+		targetDistance += (float)e.Value * 2.0f;
+		targetDistance = targetDistance.Clamp(1, 100);
+	}
+	public void ToggleCameraMode() => orbitMode = !orbitMode;
+
+	/*protected override void OnMouseDown(MousePanelEvent e)
+		{
+		base.OnMouseDown(e);
+		rightMouse = e.MouseButton == MouseButtons.Right;
+	}*/
+
+	public override void OnButtonEvent(ButtonEvent e)
+	{
+		if (e.Button == "mouseright")
+		{
+			rightbutton = true;
+			SetMouseCapture(e.Pressed);
+			base.OnButtonEvent(e);
+		}
+		else if (e.Button == "mouseleft")
+		{
+			rightbutton = false;
+			SetMouseCapture(e.Pressed);
+			base.OnButtonEvent(e);
+		}
+		else if (e.Button == "mousemiddle")
+		{
+			scenePanel.Camera.FieldOfView = 45;
+		}
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+
+		//////////////// Free-Look Section ///////////////////////
+
+		var localPos = new Transform(Vector3.Zero).PointToLocal(scenePanel.Camera.Position);
+
+		var mx = this.MousePosition.x;
+		var my = this.MousePosition.y;
+
+		var trans = new Transform();
+		trans.Position = CamPos;
+		trans.Rotation = Rotation.From(CamAngles);
+
+		//DebugOverlay.ScreenText("mouse x: " + mx + ", y: " + my, new Vector2(Screen.Width / 2 + 10, 100), 0, Color.Yellow, 0f); //Screen.Height / 2 + 20
+		//DebugOverlay.ScreenText("campos x: " + CamPos.x.Floor() + ", y: " + CamPos.y.Floor() + ", z: " + CamPos.z.Floor(), new Vector2(Screen.Width / 2 + 10, 120), 0, Color.Yellow, 0f);
+		//DebugOverlay.ScreenText("camang pitch: " + CamAngles.pitch.Floor() + ", yaw: " + CamAngles.yaw.Floor() + ", roll: " + CamAngles.roll.Floor(), new Vector2(Screen.Width / 2 + 10, 140), 0, Color.Yellow, 0f);
+
+		var sinf = MathF.Sin(CamAngles.yaw * MathF.PI / 180);
+		var cosf = MathF.Cos(CamAngles.yaw * MathF.PI / 180);
+
+		var sinp = MathF.Sin(CamAngles.pitch * MathF.PI / 180);
+		var cosp = MathF.Cos(CamAngles.pitch * MathF.PI / 180);
+
+		var constant = 2.75f; // remap constant, may be dynamic for the flexibility
+		var pmx = MathX.Remap(mx, 0f, 512f, -trans.PointToLocal(Vector3.One).x.Floor(), trans.PointToLocal(Vector3.One).x.Floor()) / constant;//-trans.PointToLocal( Vector3.One ).x.Floor(), trans.PointToLocal( Vector3.One ).x.Floor()
+		var pmy = MathX.Remap(my, 0f, 512f, -trans.PointToLocal(Vector3.One).x.Floor(), trans.PointToLocal(Vector3.One).x.Floor()) / constant;
+
+		var dist = 2.5f;//(CamPos.z / 50); // the distance of the object
+						//var distz = 100f;
+
+		var storedpmx = pmx;
+		pmx = ((pmx * cosf + sinf * pmy) - CamPos.y) - (360 >= CamAngles.pitch && CamAngles.pitch >= 270 ? -270 + CamAngles.pitch : 90 - CamAngles.pitch) * dist * sinf;//(MathF.Exp( sinp) * (CamPos.z/10) * sinf)
+		pmy = ((storedpmx * sinf - cosf * pmy) + CamPos.x) + (360 >= CamAngles.pitch && CamAngles.pitch >= 270 ? -270 + CamAngles.pitch : 90 - CamAngles.pitch) * dist * cosf;//(MathF.Exp(cosp)* (CamPos.z/10)* cosf)
+
+		//DebugOverlay.ScreenText("predicted pos x: " + pmx + ", y: " + pmy + ", z: 0", new Vector2(Screen.Width / 2 + 10, 160), 0, Color.Yellow, 0.0f); //Screen.Height / 2 + 20
+		//DebugOverlay.ScreenText("Yaw Cos : " + cosf + ", sin: " + sinf, new Vector2(Screen.Width / 2 + 10, 180), 0, Color.Yellow, 0.0f); //Screen.Height / 2 + 20
+		//DebugOverlay.ScreenText("Pitch Cos : " + cosp + ", sin: " + sinp, new Vector2(Screen.Width / 2 + 10, 200), 0, Color.Yellow, 0.0f); //Screen.Height / 2 + 20
+
+		if (HasMouseCapture)
+		{
+			if (!rightbutton){}
+			// Rotating
+			else
+			{
+				CamAngles.pitch += Mouse.Delta.y;
+				CamAngles.yaw -= Mouse.Delta.x;
+				CamAngles.yaw = CamAngles.yaw > 360f ? 0f : CamAngles.yaw < 0f ? 360f : CamAngles.yaw;
+				CamAngles.pitch = CamAngles.pitch > 360f ? 0f : CamAngles.pitch < 0f ? 360f : CamAngles.pitch;
+				CamAngles.pitch = CamAngles.pitch > 180 ? CamAngles.pitch.Clamp(270, 360) : CamAngles.pitch.Clamp(0, 90);
+			}
+		}
+
+		var shifting = (float)PerformanceStats.FrameTime * ( Input.Down("run") ? 400f : 200f);
+
+		if (Input.Down("forward"))
+		{
+			CamPos.x += cosf * cosp * shifting;
+			CamPos.y += sinf * cosp * shifting;
+			CamPos.z -= sinp * shifting;
+		}
+		if (Input.Down("backward"))
+		{
+			CamPos.x -= cosf * cosp * shifting;
+			CamPos.y -= sinf * cosp * shifting;
+			CamPos.z += sinp * shifting;
+		}
+		if (Input.Down("left"))
+		{
+			CamPos.y += cosf * shifting;
+			CamPos.x -= sinf * shifting;
+		}
+		if (Input.Down("right"))
+		{
+			CamPos.y -= cosf * shifting;
+			CamPos.x += sinf * shifting;
+		}
+
+		//CamPos.z = Math.Clamp(CamPos.z, 0f, 999f);
+		scenePanel.Camera.Position = CamPos;
+		scenePanel.Camera.Rotation = Rotation.From(CamAngles);
+
+		/////////////////////////////////////////////////////////////////////
+
+		// Settings the map parameter
+		if (MapParser.Manager.Maps.Count != 0)
+		{
+			//16,718 16,718 23,023 is default player's body size
+			MapParser.Manager.Maps.First().Value.Map.CL.customBBox = new BBox(Vector3.Zero + this.scenePanel.Camera.Position, new Vector3(16.178f, 16.178f, 23.023f) + this.scenePanel.Camera.Position);
+			MapParser.Manager.Maps.First().Value.Map.CL.Bounds = new BBox(Vector3.Zero, 100000f);
+		}
+
+		// Orbit-Mode
+		float closeToFace = fieldOfView.LerpInverse(30, 2);
+		var eyes = Vector3.Up * 65;
+
+		orbitCamera.Distance = 500;
+		orbitCamera.Center = Vector3.Lerp(Vector3.Up * 40.0f, eyes, closeToFace);
+		orbitCamera.PitchLimit = new Vector2(-2, 85);
+		orbitCamera.Offset = orbitCamera.Angles.ToRotation().Left * 45.0f.LerpTo(5, closeToFace);
+
+		scenePanel.Camera.FieldOfView = fieldOfView;
+		if (orbitMode)
+			CameraController?.Update(this);
+		fieldOfView = fieldOfView.LerpTo(targetDistance, Time.Delta * 10f, true);
+
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(MapParser.Manager.Maps.Count);
+	}
+	
+	public class CameraMode
+	{
+		public virtual void Update(BSPRenderPanel mv)
+		{
+		}
+	}
+
+	private class Orbit : CameraMode
+	{
+		public Vector3 Center;
+		public Vector3 Offset;
+		public Angles Angles;
+		public float Distance;
+		private Vector3 UserOffset;
+
+		public Vector2 PitchLimit = new Vector2(-90, 90);
+		public Vector2 YawLimit = new Vector2(-360, 360);
+
+		public Angles HomeAngles;
+		public Vector3 SpinVelocity;
+
+		public Orbit(Vector3 center, Vector3 normal, float distance)
+		{
+			Center = center;
+			HomeAngles = Rotation.LookAt(normal.Normal).Angles();
+			Angles = HomeAngles;
+			Distance = distance;
+			UserOffset = Vector3.Zero;
+		}
+
+		public override void Update(BSPRenderPanel mv)
+		{
+			if (mv.HasActive)
+			{
+				var move = Mouse.Delta;
+
+				if (mv.rightbutton)
+					UserOffset += new Vector3(0, 0, move.y);//MathF.Sin(mv.scenePanel.Camera.Rotation.Angles().pitch) * move.x, MathF.Sin(mv.scenePanel.Camera.Rotation.Angles().pitch) * move.x
+				else
+				{
+					SpinVelocity.x = move.y * -1.0f;
+					SpinVelocity.y = move.x * 3.0f;
+
+					Angles.pitch += SpinVelocity.x * 0.1f;
+					Angles.yaw += SpinVelocity.y * 0.1f;
+				}
+			}
+			else
+			{
+				SpinVelocity = SpinVelocity.LerpTo(0, Time.Delta * 2.0f);
+				Angles.pitch += SpinVelocity.x * Time.Delta;
+				Angles.yaw += SpinVelocity.y * Time.Delta;
+			}
+
+			Angles.roll = 0;
+
+			Angles = Angles.Normal;
+
+			Angles.pitch = Angles.pitch.Clamp(PitchLimit.x, PitchLimit.y);
+			Angles.yaw = Angles.yaw.Clamp(YawLimit.x, YawLimit.y);
+
+			mv.scenePanel.Camera.Rotation = Rotation.From(Angles);
+			mv.scenePanel.Camera.Position = Center + (mv.scenePanel.Camera.Rotation.Backward * Distance) + Offset + UserOffset;
+		}
+	}
+}

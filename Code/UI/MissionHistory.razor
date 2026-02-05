@@ -1,0 +1,129 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MissionHistory {
+		width: 30%;
+		height: 45%;
+		left:35.5%;
+		top:25%;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 1%,#353535 2%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+
+		&.Open{
+			left: 35.5%;
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			left: 60%;
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+		.missionInfo{
+			width:100%;
+			height:9%;
+
+			.missionName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, rgba(25, 255, 25, 0.1));
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:3px;
+			}
+		}
+
+	}
+</style>
+
+<Button @ref="closebutton" class="CloseButton" @onclick=@(()=>CloseMenu())>X</Button>
+<div class="missionInfo">
+	<div class="missionName">Mission History</div>
+</div>
+<TextListPanel style="width:99%;height:95%;" @ref="textlist"></TextListPanel>
+
+@code {
+	public static MissionHistory? Menu;
+	Panel closebutton { get; set; }
+	TextListPanel textlist { get; set; }
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(MissionHistory));
+
+		if (Menu is null && !MafiaCityGame.paused)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<MissionHistory>();
+
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	protected override void OnAfterTreeRender(bool firstTime)
+	{
+		base.OnAfterTreeRender(firstTime);
+
+		if (firstTime && textlist != null)
+		{
+			Timer.Simple(0.1f, () =>
+			{
+				textlist.AddText(MafiaCityGame.gameData.history, Color.White, new Color(0f, 0f, 0f, 1f), false);
+			});
+		}
+	}
+
+}

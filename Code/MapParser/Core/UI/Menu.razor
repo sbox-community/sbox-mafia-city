@@ -1,0 +1,828 @@
+<!-- sbox.Community © 2023-2024 -->
+
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+
+@namespace MapParser
+@inherits Panel
+
+<style>
+	
+	Menu {
+		width: 50%;
+		height: 50%;
+		left: 25.5%;
+		top: 25.5%;
+		position: absolute;
+		background-color: rgba(25, 25, 25, 255);
+		box-shadow: 0px 0px 25px 7px rgba(25, 25, 25, 0.9);
+		border-radius: 2px;
+		flex-direction: column;
+		flex-shrink: 3;
+		pointer-events: all;
+		font-family:Calibri;
+		transition: all 0.1s ease-in-out, opacity 0.2s linear;
+		transform: scale(0);
+
+		i {
+			font-family: "material icons";
+			text-align: center;
+		}
+
+		&.Open{
+			transition: all 0.25s ease-in-out;
+			transform: scale(1);
+		}
+
+		&.Close{
+			transition: all 0.4s ease-in-out;
+			transform: scale(0) rotateZ(100%);
+		}
+
+		&.Deactive{
+			transition: all 0.1s ease-in-out, background-color 0s ease;
+			box-shadow: none;
+			background-color: rgba(0,0,0,0);
+			sound-in: ui.popup.message.open;
+		}
+
+		.header {
+			height:5%;
+			max-height: 5%;
+			min-height: 5%;
+			border-radius: 3px;
+			flex-shrink:0;
+			overflow:visible;
+			opacity: 1;
+			&.Deactive{
+				border-radius: 2px;
+				box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+				opacity:0.75;
+			}
+		}
+		.body {
+			background-color: #2b2b2b;
+			margin: 5px;
+			width: 99%;
+			height: 100%;
+			flex-direction: column;
+
+			.tabs {
+				background-color: #4b4b4b;
+				border-radius: 2px;
+				box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+				margin-left: 10px;
+				margin-right: 10px;
+				margin-top: 10px;
+				width: 98%;
+				height: 8%;
+				align-items: center;
+				justify-content:space-around;//center
+
+				.tab_button
+				{
+					max-width:50%;
+					height:50%;
+					background-color:white;
+				}
+			}
+
+			.panel {
+				background-color: #4b4b4b;
+				border-radius: 2px;
+				box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+				margin: 10px;
+				width: 98%;
+				height: 100%;
+
+				.tab_1 {
+					.list {
+						width: 30%;
+						max-width: 30%;
+						flex-shrink: 0;
+						align-items: stretch;
+						margin: 10px;
+						background: linear-gradient(to bottom, #6c6c6c, #a1a1a1);
+						overflow: scroll;
+						justify-content: flex-start;
+						flex-direction: column;
+						max-height: 100%;
+						border-radius: 2px;
+						box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+
+						.listitem {
+							background: linear-gradient(to bottom, #3494e6, #ec6ead); 
+							//align-items: center;
+							width: 97%;
+							min-width:97%;
+							transition: transform 0.1s ease-in;
+							justify-content: space-between;
+							margin: 4px 4px 0px 4px;
+							max-height:8.5%;
+							min-height: 8.5%;
+							border-radius: 2px;
+							box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+
+							&:hover{
+								background:none;
+								background-color: #bababa;
+							}
+							&.Active
+							{
+								background: none;
+								background-color: #c7c7c7;
+							}
+							.fav{
+							}
+							.thumb{
+								margin: 5 2 5 5;
+								width:24px;
+								height:24px;
+								background-repeat:no-repeat;
+								background-size:cover;
+								box-shadow: 0px 0px 10px 1px rgba(25, 25, 25, 0.9);
+							}
+							.info {
+								flex-grow:1;
+								flex-direction: column;
+								.title{
+									margin: 3 0 0 4;
+									font-size:14px;
+								}
+								.owner{
+									margin: 0 2 3 4;
+									font-size: 9px;
+								}
+							}
+							.rightinfo{
+								flex-direction:column;
+								justify-content: center;
+								align-content: center;
+								align-content: center;
+								align-items: center;
+								height: 100%;
+								min-width:10%;
+								max-width:10%;
+								width:10%;
+								align-self: flex-end;
+								padding-right:5px;
+								margin-right:5px;
+								font-size:13px;
+							}
+						}
+					}
+					.infolist{
+						background: linear-gradient(to bottom, #6c6c6c, #a1a1a1);
+						border-radius: 2px;
+						box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);
+						width:100%;
+						height:95%;
+						margin:10 10 5 5;
+
+						.infolist_info{
+							flex-direction: column;
+							align-content:center;
+							justify-content:center;
+							align-items:center;
+
+							.thumb{
+								margin: 0 0 5 0;
+								width:128px;
+								height: 128px;
+								background-repeat:no-repeat;
+								background-size:cover;
+								box-shadow: 0px 0px 10px 3px rgba(25, 25, 25, 0.9);
+							}
+							.title{
+								margin: 3 0 0 4;
+								font-size:20px;
+							}
+							.owner{
+								margin: 0 2 3 4;
+								font-size: 14px;
+							}
+							.maplist{
+								width: 30%;
+								max-width: 30%;
+								flex-shrink: 0;
+								align-items: stretch;
+								margin: 10px;
+								overflow: scroll;
+								justify-content: flex-start;
+								flex-direction: column;
+								max-height: 100%;
+
+								.maplistitem {
+									flex-shrink: 0;
+									flex-grow: 0;
+									//padding: 0;
+									background-color: purple;
+									//align-items: center;
+									width: 100%;
+									transition: transform 0.1s ease-in;
+									margin: 4 4 0 4;
+									min-height: 5%;
+						
+									.gamethumb{
+									}
+								}
+							}
+						}
+					}
+				}
+				.tab_4
+				{
+					.utility-section{
+						background-color:red;
+						width:85%;
+						height:95%;
+						margin: 10 10 10 0;
+						box-shadow: 0px 0px 10px 3px rgba(25, 25, 25, 0.9);
+						background-color: #afafaf;
+
+						.tab_4_4
+						{
+							flex-direction: column;
+							margin:10px;
+						}
+					}
+				}
+			}
+		}
+	}
+</style>
+<div class="header" @ref="header" style="justify-content:flex-end;align-items:center;">
+	<Button style="margin:5px;@(toggleMenu?"font-color:black;text-shadow:none":"font-color:black;text-shadow:0 0 2px rgba(1,1,1,1);")" @onclick=@(() => toggleMenuHandler())>[ALT]</Button>
+	<div style="margin:10px;" @onclick=@(() => CloseMenu())><i>close</i></div>
+</div>
+<div @ref="body" class="body">
+	<div class="tabs">
+		<Button tooltip="Map Addons From Asset.Party" class="tab_button @(tab_1 != null && tab_1.IsValid() && tab_1.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_1))><i>border_clear</i> Map Addons </Button>
+		<Button tooltip="External Maps From FastDL Mirrors" class="tab_button @(tab_3 != null && tab_3.IsValid() && tab_3.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_3))><i>install_desktop</i> External Maps </Button>
+		<Button tooltip="Currently Spawned Exists Maps" class="tab_button @(tab_2 != null && tab_2.IsValid() && tab_2.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_2))><i>storage</i> Active Maps </Button>
+		<Button tooltip="Utilities For Debugging" class="tab_button @(tab_4 != null && tab_4.IsValid() && tab_4.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_4))><i>straighten</i> Utilities </Button>
+		<Button tooltip="General Settings" class="tab_button @(tab_5 != null && tab_5.IsValid() && tab_5.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_5))><i>settings</i> Settings </Button>
+		<Button tooltip="Don't Hesitate :)" class="tab_button @(tab_6 != null && tab_6.IsValid() && tab_6.Style.Display == DisplayMode.Flex)" @onclick=@(() => openTab(tab_6))><i>question_mark</i> About </Button>
+	</div>
+	<div class="panel">
+		<div class="tab_1" @ref="tab_1">
+			<div class="list">
+				@if (Packages.Count() != 0 )
+				{
+					@foreach ( var package in Packages )
+					{
+						<span class="listitem @((activePackage != null && activePackage == package ) ? "Active" : "")" @onclick=@( () => retrievePackage( package ))>
+							<span class="thumb" style="background-image:url('@(package.Thumb.Contains("https") ? package.Thumb : "https://files.facepunch.com/sbox/asset/sboxcommunity.map_parser/logo.generated.png" )')"></span>
+							<span class="info">
+								<span class="title">@(package.Title.Replace("[MP]",""))</span>
+								<span class="owner">By @package.Org.Title</span>
+							</span>
+							<span class="rightinfo">
+								<span><i>show_chart</i>@package.Usage.Total.Users </span><!--package.Usage.Total.Users-->
+							</span>
+						</span>
+					}
+				}
+				@if (Packages.Count() == 0)
+				{
+					<Button style="width:97%;height:98%;justify-content:center;align-items:center;text-align:center;align-content:center;font-size:30;box-shadow:none;" tooltip="Refresh Addon List" @onclick=@(() => addonList())><i>refresh</i></Button>
+				}
+			</div>
+			<div class="infolist" style="justify-content:center;align-items:center;text-align:center;">
+				@if(activePackage == null)
+				{
+					<span class="noinfo" style="font-size:30px;text-shadow:0 0 1px rgba(50,50,50,0.1);">@welcomeText</span>
+				}
+				@if(activePackage != null)
+				{
+					<span class="infolist_info">
+						<span class="thumb" style="background-image:url('@(activePackage.Thumb.Contains("https") ? activePackage.Thumb : "https://files.facepunch.com/sbox/asset/sboxcommunity.map_parser/logo.generated.png" )')"></span>
+						<span class="title">@(activePackage.Title.Replace("[MP]",""))</span>
+						<span class="owner">By @activePackage.Org.Title</span>
+						@if (mapsOfActivePackage.Count() == 0 || !mapsOfActivePackage.TryGetValue(activePackage.FullIdent, out var _))
+						{
+							<Button tooltip="Download and mount in order to get map list" @onclick=@(() => mountMap(activePackage))><i>cloud_download</i> Download & Mount </Button>
+						}
+						@if (mapsOfActivePackage.Count() != 0 && mapsOfActivePackage.TryGetValue(activePackage.FullIdent, out var _))
+						{
+							<MapList @ref="maplist"></MapList>
+							@if ( maplist.selectedPackage is not null )
+							{
+								<Button style="margin-top:10px;" tooltip="Spawn From Asset.Party Package" @onclick=@(() => spawnMap(activePackage))><i>downloading</i> Spawn </Button>
+								@if (Manager.Maps.TryGetValue($"{maplist.selectedPackage?.name}", out var map)  && map.textureErrors != null && map.textureErrors.Count() != 0) // For goldsrc
+								{
+									<Button tooltip="If there are texture errors (because of missing wad), we will find out as similar as textures from this package for you, if not work, may be the data of client to server is too large, fix soon" @onclick=@(() => spawnAssetPartyMapWithFoundedWads(activePackage, maplist.selectedPackage.Value))><i>download_for_offline</i> Try To Find Textures </Button>
+								}
+							}
+						}
+					</span>
+				}
+			</div>
+		</div>
+		<div style="display:none;flex-direction:column;" class="tab_2" @ref="tab_2">
+			<ActiveMapList style="top:10px;left:10px;" @ref="activemaplist"></ActiveMapList>
+			<div style="margin:20px;flex-direction:column;justify-content:center;width:98%;align-content:center;align-items:center">
+				@if (activemaplist.IsValid() && activemaplist.selectedMap is not null && !string.IsNullOrEmpty(activemaplist.selectedMap.Value.spawnParameter.mapName))
+				{
+					<span>Map Name: @activemaplist.selectedMap.Value.spawnParameter.mapName</span>
+					<span>Full ident: @activemaplist.selectedMap.Value.spawnParameter.packageFullIdent</span>
+					<span>Path: @activemaplist.selectedMap.Value.spawnParameter.mapPath</span>
+					<span>Position: @activemaplist.selectedMap.Value.spawnParameter.position</span>
+					<span>Wad List: @(string.Join(", ", (activemaplist.selectedMap.Value.spawnParameter.wadList != null && activemaplist.selectedMap.Value.spawnParameter.wadList.Count() != 0 ? PathToWadName(activemaplist.selectedMap.Value.spawnParameter.wadList) : new List<string>() { "none" })))</span>
+					<span style="top:30px"><Button tooltip="Goto Map Position" @onclick=@(() => gotoPosition(activemaplist.selectedMap.Value.spawnParameter.mapName))><i>turn_slight_left</i> Goto Map </Button> </span>
+					<span style="top:30px"><Button tooltip="Remove Map" @onclick=@(() => {Manager.adminConCommandHandler(1,mapName:activemaplist.selectedMap.Value.spawnParameter.mapName);activemaplist.selectedMap = null;})><i>remove_circle_outline</i> Remove Map </Button> </span>
+				}
+			</div>
+		</div>
+		<div style="display:none;" class="tab_3" @ref="tab_3">
+			<div style="flex-direction:column;width:30%;align-content:center;align-items:center">
+				<ExternalMirrorList @ref="externalMirrorList"></ExternalMirrorList>
+				@if(externalMapList != null && externalMapList.IsValid() && !string.IsNullOrEmpty(externalMapList.selectedMap))
+				{
+					<Button tooltip="Spawn Map" @onclick=@(() => spawnMapUrl(externalMirrorList.selectedMirror,$"maps/{externalMapList.selectedMap}",""))><i>downloading</i> Spawn </Button>
+				}
+                @if (externalMapList != null && externalMapList.IsValid() && Manager.Maps.TryGetValue($"maps/{externalMapList.selectedMap}", out _) && Manager.Maps[$"maps/{externalMapList.selectedMap}"].textureErrors != null && Manager.Maps[$"maps/{externalMapList.selectedMap}"].textureErrors.Count() != 0) // For goldsrc
+				{
+					<Button tooltip="If there are texture errors (because of missing wad), we will find out as similar as textures for you, if not work, may be the data of client to server is too large, fix soon" @onclick=@(() => spawnUrlMapWithSuggestedWads(externalMirrorList.selectedMirror, externalMapList.selectedMap))><i>download_for_offline</i> Try To Spawn With Similar Textures </Button>
+				}
+				@(externalMapList != null ? $"Found maps: {externalMapList.maps.Count()}" : "")
+			</div>
+			<ExternalMapList @ref="externalMapList"></ExternalMapList>
+		</div>
+		<div style="display:none;" class="tab_4" @ref="tab_4">
+			<div style="flex-direction:row;">
+				<UtilityList @menuInstance=@this></UtilityList>
+				<div class="utility-section">
+					<div @ref="tab_4_0" style="tab_4">
+						<div style="justify-content:center;align-content:center;align-items:center;align-self:center;width:100%;height:100%;flex-direction:column;font-family:Tahoma;">
+							<div style="font-size:30px;">Utilities</div>
+						</div>
+					</div>
+					<div style="display:none;" class="tab_4" @ref="tab_4_1">
+						<div style="flex-direction:row;">
+							<div style="height:95%;width:50%;flex-direction:row;">
+								<TextureList @ref="texturelist"></TextureList>
+							</div>
+							<div style="height:95%;width:50%;flex-direction:column;justify-content:center;align-content:center;align-items:center;align-self:center;">
+								<div @ref="canvas" style="margin-bottom:15px;top:10px;width:328px;height:328px;box-shadow: 0px 0px 10px 2px rgba(25, 25, 25, 0.9);"></div>
+								<div style="min-height:3.5%;margin-top:2.5%">Cached Texture: @Render.TextureCache.textureData.Count()   Cached WAD: @GoldSrc.TextureCache.WADCache.Count()  Source: @selectedWAD</div>
+							</div>
+						</div>
+					</div>
+					<div style="display:none;" class="tab_4" @ref="tab_4_2">
+						<div @ref="modelViewerSideMenu" style="width:20%;height:100%;flex-direction:column;overflow:scroll;">
+							<ModelList style="height:30%;margin-bottom:14%;" @ref="modellist"></ModelList>
+							<ModelBodyPartList style="height:30%;margin-bottom:14%;" @ref="modelbodypartlist"></ModelBodyPartList>
+							<ModelSubModelList style="height:30%;margin-bottom:14%;" @ref="modelsubmodellist"></ModelSubModelList>
+							<ModelSequenceList style="height:30%;margin-bottom:14%;" @ref="modelsequencelist"></ModelSequenceList>
+						</div>
+						<ScrollBar @ref="scrollBarMV"></ScrollBar>
+
+						<div style="width:80%;height:100%">
+							<ModelViewer @ref="modelviewer"></ModelViewer>
+						</div>
+					</div>
+					<div style="display:none;flex-direction:column" class="tab_4" @ref="tab_4_3">
+						<MapHistoryList style="height:85%;margin-bottom:3%" @ref="maphistorylist"></MapHistoryList>
+						<Button style="width:98%;height:5%" tooltip="Spawn History Map" @onclick=@(() => maphistorylist.spawn())><i>remove_circle</i> Spawn </Button>
+					</div>
+					<div style="display:none;" class="tab_4_4" @ref="tab_4_4">
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%;" tooltip="Clear Mirrors cache.." @onclick=@(() => clearMirrorsFileCache())><i>remove_circle</i> Clear Mirror's File Cache ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%;" tooltip="Clear all download files from the mirrors.." @onclick=@(() => clearAllDownloadFiles())><i>remove_circle</i> Clear All Download Files ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%" tooltip="Clear the texture cache.." @onclick=@(() => Render.TextureCache.clearTexture())><i>remove_circle</i> Clear Texture Cache ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%" tooltip="Clear the WAD cache.." @onclick=@(() => GoldSrc.TextureCache.clearWAD())><i>remove_circle</i> Clear WAD Cache ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%;" tooltip="Clear Model cache.." @onclick=@(() => MapParser.GoldSrc.Entities.ModelRenderer.clearModelCache())><i>remove_circle</i> Clear Models Cache ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:7%;">
+							<Button style="width:80%;" tooltip="Clear Map History.." @onclick=@(() => MapParser.Manager.ClearMapHistory())><i>remove_circle</i> Clear Map History ( Local ) </Button>
+						</div>
+						<div style="width:100%;height:2%;"></div>
+						<div style="flex-direction:row;width:100%;height:7%;">
+							Pixelation;
+							<Button style="left:10px;" class="@(!Manager.clientSettings.pixelation)" tooltip="Use filtered textures" @onclick=@(() => {Manager.clientSettings.pixelation = false;Manager.saveSettings();})><i>settings_suggest</i> Disabled </Button>
+							<Button style="left:10px;" class="@(Manager.clientSettings.pixelation)"  tooltip="Use Half-Life style point filteration, like an old engine" @onclick=@(() => {Manager.clientSettings.pixelation = true;Manager.saveSettings();})><i>settings_suggest</i> Enabled </Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style="display:none;align-items:center;align-content:center;flex-direction:column;justify-content:center;width:100%" class="tab_5" @ref="tab_5">
+			<div>Spawn in;</div>
+			<div style="width:100%;justify-content:center;">	
+				<Button class="@(Manager.clientSettings.spawnPos == 0)" tooltip="Spawn map under me" @onclick=@(() => {Manager.clientSettings.spawnPos = 0;Manager.saveSettings();})><i>settings_suggest</i> Under me </Button>
+				<Button class="@(Manager.clientSettings.spawnPos == 1)" tooltip="Spawn map my aim position" @onclick=@(() => {Manager.clientSettings.spawnPos = 1;Manager.saveSettings();})><i>settings_suggest</i> Aim Position </Button>
+				<Button class="@(Manager.clientSettings.spawnPos == 3)" tooltip="Spawn map the center of the map" @onclick=@(() => {Manager.clientSettings.spawnPos = 2;Manager.saveSettings();})><i>settings_suggest</i> 0,0,0 (World Center) </Button>
+			</div>
+			<div style="margin-top:15px">Clear Maps;</div>
+			<div style="width:100%;justify-content:center;">
+				<Button class="@(!Manager.clientSettings.clearMaps)" tooltip="Never clear of the maps" @onclick=@(() => {Manager.clientSettings.clearMaps = false;Manager.saveSettings();})><i>settings_suggest</i> Never </Button>
+				<Button class="@(Manager.clientSettings.clearMaps)"  tooltip="Always clear every new map spawning" @onclick=@(() => {Manager.clientSettings.clearMaps = true;Manager.saveSettings();})><i>settings_suggest</i> Every New Spawn </Button>
+			</div>
+			<div style="margin-top:15px">Spawn Models (Experimental);</div>
+			<div style="width:100%;justify-content:center;">
+				<Button class="@(!Manager.clientSettings.spawnModels)" tooltip="Never spawn models of the maps" @onclick=@(() => {Manager.clientSettings.spawnModels = false;Manager.saveSettings();})><i>settings_suggest</i> Never </Button>
+				<Button class="@(Manager.clientSettings.spawnModels)"  tooltip="Always spawn models of the maps" @onclick=@(() => {Manager.clientSettings.spawnModels = true;Manager.saveSettings();})><i>settings_suggest</i> Always </Button>
+			</div>
+		</div>
+		<div style="display:none;" class="tab_6" @ref="tab_6">
+
+			
+			<div style="justify-content:center;align-content:center;align-items:center;align-self:center;width:100%;height:100%;flex-direction:column;font-family:Tahoma;">
+				<div style="font-color:white;font-size:40px;text-shadow:0 0 3px rgba(1,1,1,1);margin-bottom:15px;">s&box Community</div>
+				<WebPanel style="width:90%;height:60%;" @ref="webpanel">
+					@if(webpanel == null || webpanel.surfaceTexture == null || webpanel.surfaceTexture.Width == 1)
+					{
+						<div style="justify-content:center;align-content:center;align-items:center;align-self:center;width:100%;height:100%;flex-direction:column;font-family:Tahoma;font-color:white;">Loading..</div>
+					}
+				</WebPanel>
+				<!--<div style="font-size:20px;">Visit to sbox.community</div>-->
+				<div style="height:5%;"></div>
+				<div style="font-size:16px;">GitHub</div>
+				<div style="font-size:14px;">https://github.com/sbox-community/sbox-map-parser-addon</div>
+			</div>
+		</div>
+	</div>
+</div>
+@code
+{
+	List<Package> Packages = new List<Package>();
+	Package activePackage;
+	Dictionary <string,List<Manager.ContentPackage.PackageInfo>> mapsOfActivePackage = new();
+
+	public bool toggleMenu = true;
+	public bool disableToggleMenu = false;
+	public Panel header { get; set; }
+	public Panel body { get; set; }
+	public MapList maplist { get; set; }
+	public Panel canvas { get; set; }
+	public TextureList texturelist { get; set; }
+	public ModelViewer modelviewer { get; set; }
+	public ActiveMapList activemaplist { get; set; }
+	public ExternalMirrorList externalMirrorList { get; set; }
+	public ExternalMapList externalMapList { get; set; }
+	public ModelList modellist { get; set; }
+	public ModelBodyPartList modelbodypartlist { get; set; }
+	public ModelSubModelList modelsubmodellist { get; set; }
+	public ModelSequenceList modelsequencelist { get; set; }
+	public Panel modelViewerSideMenu { get; set; }
+	public MapHistoryList maphistorylist { get; set; }
+	ScrollBar scrollBarMV { get; set; }
+	public Panel tab_1 { get; set; }
+	public Panel tab_2 { get; set; }
+	public Panel tab_3 { get; set; }
+	public Panel tab_4 { get; set; }
+	public Panel tab_4_0 { get; set; }
+	public Panel tab_4_1 { get; set; }
+	public Panel tab_4_2 { get; set; }
+	public Panel tab_4_3 { get; set; }
+	public Panel tab_4_4 { get; set; }
+	public Panel tab_5 { get; set; }
+	public Panel tab_6 { get; set; }
+	public string selectedWAD = "None";
+	public WebPanel webpanel { get; set; }
+	public string welcomeText = "Welcome To Map Parser";
+
+	List<Manager.ContentPackage.PackageInfo> updateMaplist = null;
+	float turn = 0;
+	public override void Tick()
+	{
+		// if (Input.Pressed(InputButton.Walk))
+		// 	toggleMenuHandler();
+
+		if (updateMaplist is not null && maplist != null)
+		{
+			maplist.maps = updateMaplist.ToList();
+			updateMaplist = null;
+		}
+
+		turn += (float)PerformanceStats.FrameTime / 10f;
+		turn = turn > 1f ? 0 : turn;
+
+		header.Style.Set($"background-image: linear-gradient( {turn}turn, {Util.Rainbow(MathF.Sin(Time.Now / 10f)).Hex}, {(Util.Rainbow(0.1f + MathF.Sin(Time.Now / 10f)).Hex)}, {(Util.Rainbow(0.15f + MathF.Sin(Time.Now / 10f)).Hex)} );");
+
+		base.Tick();
+	}
+	async Task retrievePackages(int offset = 0)
+	{
+		activePackage = null;
+		Packages ??= new();
+		Packages?.Clear();
+
+		var found = await Package.FindAsync("+mapparser type:addon"); //local:true is not working for now
+		if (found != null)
+			Packages.AddRange(found.Packages);
+
+		StateHasChanged();
+	}
+	void retrievePackage(Package package)
+	{
+		activePackage = package;
+
+		if (mapsOfActivePackage.TryGetValue(package.FullIdent, out var content))
+			updateMaplist = content;
+	}
+	void mountMap(Package package)
+	{
+		// activePackage = null;
+
+		// activePackage = package;
+
+		// if (package == null)
+		// {
+		// 	Notify.Create("Package not found", Notify.NotifyType.Error );
+		// 	return;
+		// }
+
+		// _ = DownloadNotification.CreateInfo($"Downloading.. ( {package.FullIdent} )");
+
+		// var filesystem = await package.MountAsync(false);
+		// if (filesystem == null)
+		// {
+		// 	Notify.Create("Mount failed, trying mounted filesystem", Notify.NotifyType.Error);
+		// 	_ = DownloadNotification.CreateInfo($"Failed to download ( {package.FullIdent} )", 10f);
+		// }
+		// else
+		// 	_ = DownloadNotification.CreateInfo($"Download successful ( {package.FullIdent} )", 5f);
+
+		// var content = Manager.ContentPackage.retrieveContent(package, filesystem == null ? FileSystem.Mounted : filesystem);
+
+		// _ = mapsOfActivePackage.Remove(package.FullIdent);
+		// mapsOfActivePackage.Add(package.FullIdent, content);
+
+		// updateMaplist = content;
+
+		// Notify.Create($"Mount succied ( {package.FullIdent} )", Notify.NotifyType.Info);
+
+	}
+	void spawnMap(Package package, string wadlist = "")
+	{
+		if (!string.IsNullOrEmpty(wadlist))
+			wadlist = Convert.ToBase64String(Util.Compress<string>(wadlist));
+
+		Manager.adminConCommandHandler(0, activePackage.FullIdent, Util.PathToMapName(maplist.selectedPackage?.bsp), spawnPos: Manager.clientSettings.spawnPos, clearMaps: Manager.clientSettings.clearMaps, wadlist: wadlist, spawnModels: Manager.clientSettings.spawnModels);
+		Notify.Create($"Starting to spawn, please wait ( {Util.PathToMapName(maplist.selectedPackage?.bsp)} )", Notify.NotifyType.Info);
+		PreparingIndicator.Update("Starting", 10f);
+	}
+	void spawnMapUrl( string baseurl, string mapname, string wadlist )
+	{
+		if (!string.IsNullOrEmpty(wadlist))
+			wadlist = Convert.ToBase64String(Util.Compress<string>(wadlist));
+
+		Manager.adminConCommandHandler(3, mapName: mapname, baseUrl: baseurl, wadlist: wadlist, savefolder: "goldsrc", spawnPos: Manager.clientSettings.spawnPos, clearMaps: Manager.clientSettings.clearMaps, spawnModels: Manager.clientSettings.spawnModels);
+		Notify.Create($"Starting to spawn, please wait ( {mapname} - {baseurl})", Notify.NotifyType.Info);
+		PreparingIndicator.Update("Starting", 10f);
+	}
+	void addonList()
+	{
+		_ = retrievePackages();
+	}
+
+	void openTab(Panel tab)
+	{
+		closeAllTabs();
+		if (tab == tab_1)
+		{
+			tab_1.Style.Display = DisplayMode.Flex;
+		}
+		else if (tab == tab_2)
+		{
+			tab_2.Style.Display = DisplayMode.Flex;
+		}
+		else if (tab == tab_3)
+		{
+			initializeStaticInfoFiles();
+			tab_3.Style.Display = DisplayMode.Flex;
+			externalMirrorList.mapList = externalMapList;
+		}
+		else if (tab == tab_4)
+		{
+			tab_4.Style.Display = DisplayMode.Flex;
+			texturelist.canvas = canvas;
+		}
+		else if (tab == tab_5)
+		{
+			tab_5.Style.Display = DisplayMode.Flex;
+		}
+		else if (tab == tab_6)
+		{
+			tab_6.Style.Display = DisplayMode.Flex;
+			webpanel.Surface.Url = "https://sbox.community/";
+		}
+	}
+	void closeAllTabs()
+	{
+		tab_1.Style.Display = DisplayMode.None;
+		tab_2.Style.Display = DisplayMode.None;
+		tab_3.Style.Display = DisplayMode.None;
+		tab_4.Style.Display = DisplayMode.None;
+		tab_5.Style.Display = DisplayMode.None;
+		tab_6.Style.Display = DisplayMode.None;
+	}
+	void initializeStaticInfoFiles()
+	{
+		if(Manager.MapMirrors.Count() == 0)
+		{
+			Manager.MapMirrors.Add(("http://www.half-life.fr/cs/mapsmirror/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://tek.site.nfoservers.com/server/", "dod", new()));
+			Manager.MapMirrors.Add(("http://420.esclan.net/tfc/", "tfc", new()));
+			Manager.MapMirrors.Add(("http://cpx.site.nfoservers.com/server/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/drserver1/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/zmserver1/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/zmserver2/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/zmserver3/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/zmserver4new/", "goldsrc", new()));
+			Manager.MapMirrors.Add(("http://62.122.214.148/zmserver6/", "goldsrc", new()));
+		}
+
+		//GoldSrc
+		if (GoldSrc.WAD.wadIndex.Count() == 0)
+			GoldSrc.WAD.wadIndex = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(Util.Decompress<string>(Convert.FromBase64String(MapParser.GoldSrc.StaticData.wadlist)));
+	}
+
+	void clearMirrorsFileCache()
+	{
+		foreach( var mirror in Manager.MapMirrors)
+		{
+			var sanitizedMirror = Util.ReplaceInvalidChars(mirror.Item1);
+			foreach (var file in FileSystem.Data.FindFile($"{Manager.downloadPath}"))
+				if (file.Contains(sanitizedMirror))
+				{
+					Notify.Create($"'{Manager.downloadPath}{file}' file is removed!");
+					FileSystem.Data.DeleteFile($"{Manager.downloadPath}{file}");
+				}
+		}
+	}
+	void clearAllDownloadFiles()
+	{
+		foreach (var folder in FileSystem.Data.FindDirectory($"{Manager.downloadPath}"))
+		{
+			Notify.Create($"'{Manager.downloadPath}{folder}' folder is removed!");
+			FileSystem.Data.DeleteDirectory($"{Manager.downloadPath}{folder}", true);
+		}
+	}
+	List<string> PathToWadName(List<string> wadList)
+	{
+		List<string> Sanitized = new();
+
+		foreach(var wad in wadList)
+		{
+			Sanitized.Add(Util.PathToMapName(wad));
+		}
+		return Sanitized;
+	}
+	void gotoPosition(string mapname)
+	{
+		Manager.adminConCommandHandler(2, mapName: mapname);
+	}
+
+	// For goldsrc
+	void spawnUrlMapWithSuggestedWads( string selectedmirror, string selectedmap )
+	{
+		// Double checking
+		if (!Manager.Maps.TryGetValue($"maps/{selectedmap}", out var map) || map.textureErrors.Count() == 0)
+		{
+			Notify.Create("Map or texture errors not found, will not spawn", Notify.NotifyType.Error);
+			return;
+		}
+
+		List<string> listRequiredTexture = new();
+
+		foreach (var tex in map.textureErrors)
+		{
+			var values = GoldSrc.WAD.wadFilesFromTextureName(tex);
+			if( values.Count() != 0 )
+				listRequiredTexture.Add(values[Game.Random.Int(0, values.Count()-1)]);
+		}
+
+		listRequiredTexture = listRequiredTexture.Distinct().ToList();
+
+		Notify.Create($"Wads of found similar textures: {string.Join(", ", listRequiredTexture)}");
+
+		spawnMapUrl(selectedmirror, $"maps/{selectedmap}", string.Join(",", listRequiredTexture));
+	}
+
+	// For goldsrc
+ void spawnAssetPartyMapWithFoundedWads(Package package, Manager.ContentPackage.PackageInfo activePackage)
+	{
+		// // Double checking
+		// if (!Manager.Maps.TryGetValue($"{activePackage.name}", out var map) || map.textureErrors.Count() == 0)
+		// {
+		// 	Notify.Create("Map or texture errors not found, will not spawn", Notify.NotifyType.Error);
+		// 	return;
+		// }
+
+		// // We will mount again because need its filesystem
+		// var filesystem = await package.MountAsync(false);
+		// if (filesystem == null)
+		// {
+		// 	Notify.Create("Mount failed, trying mounted filesystem", Notify.NotifyType.Error);
+		// 	return;
+		// }
+
+		// var wadlist = GoldSrc.WAD.findWadsAndGenerateWadIndex(filesystem);
+
+		// List<string> listRequiredWads = new();
+		// var texErrors = map.textureErrors.ToList();
+
+		// foreach(var wad in wadlist )
+		// {
+		// 	if (texErrors.Count() == 0)
+		// 		break;
+
+		// 	foreach(var texname in wad.Value )
+		// 	{
+		// 		//foreach (var tex in map.textureErrors)
+		// 		if (texErrors.Any(x => x == texname))
+		// 		{
+		// 			listRequiredWads.Add(wad.Key);
+		// 			texErrors.Remove(texname);
+		// 		}
+		// 	}
+		// }
+
+		// listRequiredWads = listRequiredWads.Distinct().ToList();
+
+		// Notify.Create($"Wads of found similar textures: {string.Join(", ", listRequiredWads)}");
+
+		// if (texErrors.Count() != 0)
+		// 	Notify.Create($"Unfortunately, some textures still not exists; {string.Join(", ", texErrors)}");
+
+		// spawnMap(package, string.Join(",", listRequiredWads));
+	}
+
+	void toggleMenuHandler()
+	{
+		if ( disableToggleMenu )
+			return;
+
+		toggleMenu = !toggleMenu;
+
+		if(toggleMenu)
+		{
+			Style.PointerEvents = PointerEvents.All;
+			Style.Top = Length.Percent(25.5f);
+			body.Style.Opacity = 1f;
+			RemoveClass("Deactive");
+			header.RemoveClass("Deactive");
+		}
+		else
+		{
+			Style.PointerEvents = PointerEvents.None;
+			Style.Top = Length.Percent(3);
+			body.Style.Opacity = 0f;
+			AddClass("Deactive");
+			header.AddClass("Deactive");
+		}
+	}
+	public void firstOpen()
+	{
+		openTab(tab_1);
+	}
+	public void CloseMenu()
+	{
+		Style.PointerEvents = PointerEvents.None;
+		RemoveClass("Open");
+		AddClass("Close");
+		_ = Util.Timer( 50, () =>
+		{
+			if(this != null && this.IsValid())
+				this.Delete();
+		});
+	}
+	protected override void OnAfterTreeRender(bool firstTime) {
+		if(firstTime) {
+			modellist.mv = modelviewer;
+			modelbodypartlist.mv = modelviewer;
+			modelsubmodellist.mv = modelviewer;
+			modelsequencelist.mv = modelviewer;
+
+			modellist.mbplist = modelbodypartlist;
+			modellist.msmlist = modelsubmodellist;
+			modellist.mslist = modelsequencelist;
+
+			modelbodypartlist.msmlist = modelsubmodellist;
+			modelbodypartlist.mslist = modelsequencelist;
+
+			scrollBarMV.list = modelViewerSideMenu;
+		}
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(header, toggleMenu, externalMapList, mapsOfActivePackage);
+	}
+}

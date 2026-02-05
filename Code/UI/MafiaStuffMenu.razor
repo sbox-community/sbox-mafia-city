@@ -1,0 +1,469 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MafiaStuffMenu {
+		width: 40%;
+		height: 35%;
+		left:30%;
+		top:30%;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.5);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+
+		&.Open{
+			left: 30%;
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			left: 60%;
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+		.cityInfo{
+			width:100%;
+			height:12%;
+
+			.cityName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, rgba(255, 25, 25, 0.1));
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:3px;
+			}
+		}
+		.buySection{
+			width: 100%;
+			height: 100%;
+			justify-content:center;
+			align-content:center;
+			align-items:center;
+			padding:5px;
+
+			.buySoldier{
+				width:100%;
+				height:96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction:column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin:4px;
+				top:-5px;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+
+				.image{
+					width: 100%;
+					height: 50%;
+					background-image: url('/materials/ui/AffairsMenu/father.png');
+					border-color: rgba(25, 25, 25, 0.5);
+					border-radius: 2px 2px 0px 0px;
+					border-left-width: 1px;
+					border-right-width: 1px;
+					border-top-width: 1px;
+					background-repeat: no-repeat;
+					background-size:cover;
+					background-position: center;
+				}
+				.text{
+					justify-content: center;
+					width: 100%;
+					background-color: rgba(25, 25, 25, 0.6);
+					padding:2px 0 4px 0;
+					font-size:14px;
+					font-family: N_FC_Creactivo_2008;
+					font-color: rgba(255, 255, 255, 0.85);
+					text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+					border-color: rgba(25, 25, 25, 0.3);
+					border-bottom-width:1px;
+					border-right-width:1px;
+					border-left-width:1px;
+				}
+				.info{
+					text-align:center;
+					padding: 2px;
+					font-size:11px;
+					font-family: Calibri;
+                    text-shadow: 0px 0px 1px 1px rgba( 0,0,0, 0.6 );
+				}
+				.stats{
+					font-size: 20px;
+					margin:16px;
+					font-family: N_FC_Creactivo_2008;
+					//font-color: rgba(255, 255, 255, 0.85);
+					//text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+				}
+				.button{
+					width:100%;
+				}
+			}
+
+			.buyWeapon{
+				width:100%;
+				height:96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction:column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin:4px;
+				top:-5px;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+
+				.image{
+					width: 100%;
+					height: 50%;
+					background-image: url('/materials/ui/AffairsMenu/thompson.png');
+					border-color: rgba(25, 25, 25, 0.5);
+					border-radius: 2px 2px 0px 0px;
+					border-left-width: 1px;
+					border-right-width: 1px;
+					border-top-width: 1px;
+					background-repeat: no-repeat;
+					background-size:contain;
+					background-position:center;
+				}
+				.text{
+					justify-content: center;
+					width: 100%;
+					background-color: rgba(25, 25, 25, 0.6);
+					padding:2px 0 4px 0;
+					font-size:14px;
+					font-family: N_FC_Creactivo_2008;
+					font-color: rgba(255, 255, 255, 0.85);
+					text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+					border-color: rgba(25, 25, 25, 0.3);
+					border-bottom-width:1px;
+					border-right-width:1px;
+					border-left-width:1px;
+				}
+				.info{
+					text-align:center;
+					padding: 2px;
+					font-size:11px;
+					font-family: Calibri;
+                    text-shadow: 0px 0px 1px 1px rgba( 0,0,0, 0.6 );
+				}
+				.stats{
+					font-size: 20px;
+					margin:16px;
+					font-family: N_FC_Creactivo_2008;
+					//font-color: rgba(255, 255, 255, 0.85);
+					//text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+				}
+				.button{
+					width:100%;
+				}
+			}
+
+			.buyPlace{
+				width:100%;
+				height:96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction:column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin:4px;
+				top:-5px;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+
+				.image{
+					width: 100%;
+					height: 50%;
+					background-image: url('/materials/ui/AffairsMenu/casino.png');
+					border-color: rgba(25, 25, 25, 0.5);
+					border-radius: 2px 2px 0px 0px;
+					border-left-width: 1px;
+					border-right-width: 1px;
+					border-top-width: 1px;
+					background-repeat: no-repeat;
+					background-size:cover;
+					background-position:center;
+				}
+				.text{
+					justify-content: center;
+					width: 100%;
+					background-color: rgba(25, 25, 25, 0.6);
+					padding:2px 0 4px 0;
+					font-size:14px;
+					font-family: N_FC_Creactivo_2008;
+					font-color: rgba(255, 255, 255, 0.85);
+					text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+					border-color: rgba(25, 25, 25, 0.3);
+					border-bottom-width:1px;
+					border-right-width:1px;
+					border-left-width:1px;
+				}
+				.info{
+					text-align:center;
+					padding: 2px;
+					font-size:11px;
+					font-family: Calibri;
+                    text-shadow: 0px 0px 1px 1px rgba( 0,0,0, 0.6 );
+				}
+				.stats{
+					font-size: 20px;
+					margin:16px;
+					font-family: N_FC_Creactivo_2008;
+					//font-color: rgba(255, 255, 255, 0.85);
+					//text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+				}
+				.button{
+					width:100%;
+				}
+			}
+
+			.buyCorrupted{
+				width:100%;
+				height:96%;
+				background: linear-gradient(to bottom, #5f5f5f, #adadad);
+				flex-direction:column;
+				border-radius: 8px;
+				border-width: 3px;
+				border-color: rgba(0, 0, 0, 0.3);
+				margin:4px;
+				top:-5px;
+				justify-content:center;
+				align-content:center;
+				align-items:center;
+
+				.image{
+					width: 100%;
+					height: 50%;
+					background-image: url('/materials/ui/AffairsMenu/alcapone.jpg');
+					border-color: rgba(25, 25, 25, 0.5);
+					border-radius: 2px 2px 0px 0px;
+					border-left-width: 1px;
+					border-right-width: 1px;
+					border-top-width: 1px;
+					background-repeat: no-repeat;
+					background-size:cover;
+					background-position:center;
+				}
+				.text{
+					justify-content: center;
+					width: 100%;
+					background-color: rgba(25, 25, 25, 0.6);
+					padding:2px 0 4px 0;
+					font-size:14px;
+					font-family: N_FC_Creactivo_2008;
+					font-color: rgba(255, 255, 255, 0.85);
+					text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+					border-color: rgba(25, 25, 25, 0.3);
+					border-bottom-width:1px;
+					border-right-width:1px;
+					border-left-width:1px;
+				}
+				.info{
+					text-align:center;
+					padding: 2px;
+					font-size:11px;
+					font-family: Calibri;
+                    text-shadow: 0px 0px 1px 1px rgba( 0,0,0, 0.6 );
+				}
+				.stats{
+					font-size: 20px;
+					margin:16px;
+					font-family: N_FC_Creactivo_2008;
+					//font-color: rgba(255, 255, 255, 0.85);
+					//text-shadow: 0px 0px 1px 1px rgba( black, 1 );
+				}
+				.button{
+					width:100%;
+				}
+			}
+		}
+		
+		.buttonInsufficientMoney
+		{
+			background: linear-gradient(to bottom, #fd5d5d, #b55555);
+			text-shadow: none;
+			font-color: #6d2d2d;
+			transition: all 0.1s ease-in;
+			font-size: 24px;
+		}
+
+		.buttonLimitReached {
+			background: linear-gradient(to bottom, #fd5d5d, #b55555);
+			text-shadow: none;
+			font-color: #6d2d2d;
+			transition: all 0.1s ease-in;
+		}
+
+
+		.buttonBought {
+			background: linear-gradient(to bottom, #5dfd5d, #55b555);
+			text-shadow: none;
+			font-color: #2d6d2d;
+			transition: all 0.1s ease-in;
+		}
+	}
+</style>
+
+<Button @ref="closebutton" class="CloseButton" @onclick=@(()=>CloseMenu())>X</Button>
+<div class="cityInfo">
+	<div class="cityName">Mafia Affairs</div>
+</div>
+<div class="buySection">
+	<div class="buySoldier">
+		<div class="image"></div>
+		<div class="text">Soldier</div>
+		<div class="info">Made men, members of the family, earn the money to get to the Capos and take part in physical interrogation and murders and assassination tasks.</div>
+		<div class="stats">@(MafiaCityGame.gameData.soldier.KiloFormat())/@(MafiaCityGame.gameData.soldierLimit.KiloFormat())</div>
+		<Button @ref="soldier_button" id="soldier" @onclick=@((e)=>{if(MafiaCityGame.CanBuySoldier()){ButtonBuyClick(e);}}) style="font-size:18px" class="button @(MafiaCityGame.CanBuySoldierCheckMoney() ? (MafiaCityGame.CanBuySoldierCheckLimit() ? "" : "buttonLimitReached"): "buttonInsufficientMoney")">@(soldier_button.HasClass("buttonBought") ? "Bought!" : (MafiaCityGame.CanBuySoldierCheckMoney() ? (MafiaCityGame.CanBuySoldierCheckLimit() ? $"Take ( {(MafiaCityGame.gameData.soldierPrice / Ratio.soldierBuyAmountRatio).KiloFormat()} $ )" : "- Limit Reached -") : "Insufficient Money")) </Button>
+	</div>
+	<div class="buyWeapon">
+		<div class="image"></div>
+		<div class="text">Smuggled Weapon</div>
+		<div class="info">"The Thompson? Now that's a real piece of work. It's got a high rate of fire and packs a punch. Perfect for taking care of business, if you know what I mean."</div>
+		<div class="stats">@(MafiaCityGame.gameData.weapon.KiloFormat())/@(MafiaCityGame.gameData.weaponLimit.KiloFormat())</div>
+		<Button @ref="weapon_button" id="weapon" @onclick=@((e)=>{if(MafiaCityGame.CanBuyWeapon()){ButtonBuyClick(e);}}) style="font-size:18px" class="button @(MafiaCityGame.CanBuyWeaponCheckMoney() ? (MafiaCityGame.CanBuyWeaponCheckLimit() ? "" : "buttonLimitReached"): "buttonInsufficientMoney")">@(weapon_button.HasClass("buttonBought") ? "Bought!" : (MafiaCityGame.CanBuyWeaponCheckMoney() ? (MafiaCityGame.CanBuyWeaponCheckLimit() ? $"Buy ( {(MafiaCityGame.gameData.weaponPrice / Ratio.weaponBuyAmountRatio).KiloFormat()} $ )" : "- Limit Reached -") : "Insufficient Money")) </Button>
+	</div>
+	<div class="buyPlace">
+		<div class="image"></div>
+		<div class="text">Illegal Places</div>
+		<div class="info">Casino, loan-sharking office, warehouse for smuggled goods, chop shop, or fight club, every illegal places can be bought.</div> <!--Places show the prestige of boss, but also raise the reputation of the mafias.-->
+		<div class="stats">@((MafiaCityGame.gameData.illegal / 10).KiloFormat())/@((MafiaCityGame.gameData.illegalLimit/10).KiloFormat())</div> <!--fix-->
+		<Button @ref="illegal_button" id="illegal" @onclick=@((e)=>{if(MafiaCityGame.CanBuyIllegal()){ButtonBuyClick(e);}}) style="font-size:18px" class="button @(MafiaCityGame.CanBuyIllegalCheckMoney() ? (MafiaCityGame.CanBuyIllegalCheckLimit() ? "" : "buttonLimitReached"): "buttonInsufficientMoney")">@(illegal_button.HasClass("buttonBought") ? "Bought!" : (MafiaCityGame.CanBuyIllegalCheckMoney() ? (MafiaCityGame.CanBuyIllegalCheckLimit() ? $"Buy ( {(MafiaCityGame.gameData.illegalPrice / Ratio.illegalBuyAmountRatio).KiloFormat()} $ )" : "- Limit Reached -") : "Insufficient Money")) </Button>
+	</div>
+	<div class="buyCorrupted">
+		<div class="image"></div>
+		<div class="text">Corrupt Official</div>
+		<div class="info">Corruption supports the ongoing existence of organized crime, corrupt officials protect criminal groups from laws and disruption.</div>
+		<div class="stats">@MafiaCityGame.gameData.political<label style="font-weight:1000;font-family:Calibri">%</label></div>
+		<Button @ref="political_button" id="political" @onclick=@((e)=>{if(MafiaCityGame.CanBuyPolitical()){ButtonBuyClick(e);}}) style="font-size:18px" class="button @(MafiaCityGame.CanBuyPoliticalCheckMoney() ? (MafiaCityGame.CanBuyPoliticalCheckLimit() ? "" : "buttonLimitReached"): "buttonInsufficientMoney")">@(political_button.HasClass("buttonBought") ? "Bought!" : (MafiaCityGame.CanBuyPoliticalCheckMoney() ? (MafiaCityGame.CanBuyPoliticalCheckLimit() ? $"Bribe ( {MafiaCityGame.gameData.politicalPrice.KiloFormat()} $ )" : "- Limit Reached -") : "Insufficient Money")) </Button>
+	</div>
+</div>
+
+@code {
+	public static MafiaStuffMenu? Menu;
+	Panel closebutton { get; set; }
+	Panel soldier_button { get; set; }
+	Panel weapon_button { get; set; }
+	Panel illegal_button { get; set; }
+	Panel political_button { get; set; }
+
+	string cityName = "";
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(MafiaStuffMenu));
+
+		if (WarMenu.onthewar)
+			return;
+
+		if (Menu is null && !MafiaCityGame.paused)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<MafiaStuffMenu>();
+			Menu.UpdateInfo(BossEntity.myBoss.currentCity);
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	public void ButtonBuyClick(PanelEvent e)
+	{
+		var b = e.This;
+		b.AddClass("buttonBought");
+		this.BuildHash();
+
+		if (e.This.Id == "soldier")
+		{
+			MafiaCityGame.BuySoldier(e.This);
+			this.PlaySound("sounds/ui/cash2.sound");
+		}
+		else if (e.This.Id == "weapon")
+		{
+			MafiaCityGame.BuyWeapon(e.This);
+			this.PlaySound("sounds/ui/cash.sound");
+		}
+		else if (e.This.Id == "illegal")
+		{
+			MafiaCityGame.BuyIllegal(e.This);
+			this.PlaySound("sounds/ui/cash2.sound");
+		}
+		else if (e.This.Id == "political")
+		{
+			MafiaCityGame.BuyPolitical(e.This);
+			this.PlaySound("sounds/ui/cash2.sound");
+		}
+
+
+		Timer.Create($"{e.This.Id}_button_bought", 0.5f, 1, () =>
+		{
+			if (b != null && b.IsValid())
+				b.RemoveClass("buttonBought");
+			this.BuildHash();
+		});
+	}
+
+	public void UpdateInfo(string mapName)
+	{
+		cityName = mapName?.Length > 0 ? char.ToUpperInvariant(mapName[0]) + mapName[1..] : mapName; // Uppercasing only first character
+	}
+
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(MafiaCityGame.gameData.money);
+	}
+}

@@ -1,0 +1,155 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	CityMapMenu {
+		width: 55%;
+		height: 90%;
+		left:22%;
+		align-self:center;
+		align-items:center;
+		align-content:center;
+		position: absolute;
+		background: linear-gradient(to bottom, black 0%,black 1%,#353535 2%);
+		box-shadow: 0px 0px 25px 3px rgba(25, 25, 25, 0.9);
+		border-color: rgba(25, 25, 25, 0.75);
+		border-radius: 1px 1px 5px 5px;
+		border-width: 3px;
+		flex-direction:column;
+		transition: all 0.1s sin-ease-in;
+		/* transform: rotateX(100%); */
+		/* opacity:0; */
+		z-index:9999;
+
+		&.Open{
+			/* transform: rotateX(0%); */
+			/* opacity:1; */
+		}
+
+		&.Close{
+			/* opacity: 0; */
+			/* transform: scale(0) rotateZ(100%); */
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 3%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+		.cityInfo{
+			width:100%;
+			height:5%;
+
+			.cityName{
+				width:100%;
+				justify-content:center;
+				font-size: 28px;
+				font-family: GANGSTERS;
+				text-shadow: 0px 0px 3px rgba( black, 1 );
+				background: linear-gradient(to bottom, rgba(25, 255, 25, 0.1));
+				box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.9);
+				font-color: #a8a8a8;
+				padding:3px;
+			}
+		}
+
+		.MapSection {
+			width: 100%;
+			height: 100%;
+			justify-content:center;
+			align-content:center;
+			border-width:3px;
+			border-color: rgba( black, 0.5 );
+		}
+	}
+</style>
+
+<Button @ref="closebutton" class="CloseButton" @onclick=@(()=>CloseMenu())>X</Button>
+<div class="cityInfo">
+	<div class="cityName">( @cityName ) Viewing</div>
+</div>
+<div class="MapSection">
+	<MapViewer @ref="mapviewer" style="display:none;" ></MapViewer>
+</div>
+
+@code {
+	public static CityMapMenu? Menu;
+	Panel closebutton { get; set; }
+	MapViewer mapviewer { get; set; }
+
+	string cityName = "";
+	string baseUrl;
+	string mapName;
+	Vector3 position;
+
+	public static void OpenMenu(string name, string baseUrl, string mapName, Vector3 position)
+	{
+		HUD.CloseOtherMenus(typeof(CityMapMenu));
+
+		if (WarMenu.Menu is not null && WarMenu.Menu.IsValid())
+			return;
+
+        if(Menu!= null)
+        {
+            Menu.Delete();
+            Menu = null;
+        }
+
+		if (!MafiaCityGame.paused)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<CityMapMenu>();
+			Menu.UpdateInfo(name, baseUrl, mapName, position);
+			Timer.Simple(0.5f, () =>
+			{
+				Menu.LoadMap();
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+		mapviewer.RemoveMap();
+	}
+
+	void UpdateInfo(string name, string baseUrl, string mapName, Vector3 position)
+	{
+		this.baseUrl = baseUrl;
+		this.mapName = mapName;
+		this.position = position;
+		cityName = name?.Length > 0 ? char.ToUpperInvariant(name[0]) + name[1..] : name; // Uppercasing only first character
+	}
+
+	void LoadMap()
+	{
+		mapviewer.Style.Display = DisplayMode.Flex;
+		mapviewer.SpawnMap(baseUrl, mapName, position);//string baseUrl, string mapName, Vector3 position
+	}
+}

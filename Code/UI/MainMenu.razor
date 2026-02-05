@@ -1,0 +1,245 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	MainMenu {
+		width: 100%;
+		height: 100%;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+		order:9999;
+		background-image: url('/materials/ui/MainMenu/mainmenu.png');
+		background-size:cover;
+		justify-content:center;
+		align-content:center;
+		align-items:center;
+		align-self:center;
+		position:absolute;
+
+		&.Open{
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+
+        .Logo{
+            position: absolute;
+            background-image: url('/materials/ui/MainMenu/logo.png');
+		    background-size:contain;
+		    background-repeat:no-repeat;
+            left:92%;
+            top:92%;
+            width:7%;
+            height:7%;
+            opacity:0.2;
+            z-index: 99999;
+        }
+
+		.Section{
+			text-align:center;
+			width:100%;
+			height:100%;
+			flex-direction:column;
+			justify-content: center;
+			align-content: center;
+			align-items: center;
+			align-self: center;
+			position: absolute;
+			transition: all 3s sin-ease-in;
+
+			.Message{
+				font-size: 18px;
+				font-family: Candara;
+				font-color: rgba(255,255,255,0.8);
+				margin:10px;
+				text-shadow:0 0 4px rgba(1,1,1,1);
+			}
+			
+			.Menu_Main{
+				height: 8%;
+				width: 15%;
+				flex-direction: column;
+				padding: 10px;
+				background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+				box-shadow: 0px 0px 25px 3px rgba(0, 0, 0, 1);
+				border-color: rgba(25, 25, 25, 0.75);
+				border-radius: 1px 1px 5px 5px;
+				border-width: 3px;
+			}
+			
+			.Menu_Sub{
+				height: 35%;
+				width: 20%;
+				flex-direction: column;
+				padding: 10px;
+				background: linear-gradient(to bottom, black 0%,black 2%,#353535 4%);
+				box-shadow: 0px 0px 25px 3px rgba(0, 0, 0, 1);
+				border-color: rgba(25, 25, 25, 0.75);
+				border-radius: 1px 1px 5px 5px;
+				border-width: 3px;
+			}
+
+			.Enable {
+				transition: all 1s ease;
+				transform: rotateX(0%);
+				opacity: 1;
+			}
+			
+			.Disable {
+				transition: all 1s ease;
+				transform: rotateX(100%);
+				opacity: 0;
+			}
+
+			.Disable_Instant {
+				transition: all 0s ease;
+				transform: rotateX(100%);
+				opacity: 0;
+			}
+		}
+
+	}
+</style>
+
+<div class="Section">
+
+
+	@if(!playPressed)
+	{
+		<div @ref="menu_main" class="Menu_Main">
+			<Button style="height:88%;width:97%" @onclick=@(()=>playButtonPressed())>Play</Button>
+		</div>
+	}
+	else
+	{
+		<div @ref="menu_sub" class="Menu_Sub Disable_Instant">
+			<Button style="height:20%;" @onclick=@(()=>newButtonPressed())>New Game</Button>
+			<div style="margin:25 5 -5 5;flex-direction:column"><LoadsList @ref="loadsList"></LoadsList></div>
+			<Button @onclick=@(()=>MafiaCityGame.RemoveSave(loadsList.selectedLoad))>Remove</Button>
+			<Button style="height:15%;margin-bottom:10px;" @onclick=@(()=>loadButtonPressed())>Load</Button>
+		</div>
+	}
+
+
+</div>
+
+<div class="Logo"></div>
+
+@code {
+	public static MainMenu Menu;
+	bool playPressed = false;
+	public LoadsList loadsList { get; set; }
+	public Panel menu_main { get; set; }
+	public Panel menu_sub { get; set; }
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(MainMenu));
+
+		if ( Menu == null )
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<MainMenu>();
+
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).Style.Set("transition: all 2s sin-ease-in;");
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+	}
+
+	void playButtonPressed()
+	{
+		//MusicManager.notifysound = Sound.FromScreen("sounds/ui/deepclick6.sound");
+		//MusicManager.notifysound.SetVolume(0.02f);
+
+		menu_main.SetClass("Disable", true);
+		menu_main.SetClass("Enable", false);
+        menu_main.Delete();
+
+		Timer.Simple(1f, () =>
+		{
+			menu_main.SetClass("Disable", false);
+			menu_main.SetClass("Enable", true);
+			playPressed = true;
+
+			Timer.Simple(0.1f, () =>
+			{
+				menu_sub.SetClass("Disable_Instant", false);
+				menu_sub.SetClass("Enable", true);
+			});
+		});
+	}
+
+	void newButtonPressed()
+	{
+		CloseMenu();
+		FirstGameStarting.OpenMenu();
+
+		MusicManager.notifysound = Sound.Play("sounds/ui/deepclick6.sound");
+		MusicManager.notifysound.Volume = 0.02f;
+	}
+
+	void loadButtonPressed()
+	{
+		if(MafiaCityGame.LoadSave(loadsList.selectedLoad)){
+
+        	MusicManager.notifysound = Sound.Play("sounds/ui/deepclick2.sound");
+		    MusicManager.notifysound.Volume = 0.02f;
+
+		    CloseMenu();
+        }
+	}
+
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(playPressed);
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "UI": true,
+  "Volume": "1.00,1.00,0",
+  "Pitch": "1.00,1.00,0",
+  "Decibels": 20,
+  "SelectionMode": "Random",
+  "Sounds": [
+    "sounds/sky/birds.vsnd"
+  ],
+  "MaximumDistance": 122.77009,
+  "MinimumDistance": 6.1385045
+}

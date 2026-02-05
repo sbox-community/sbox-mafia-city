@@ -1,0 +1,205 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Diagnostics;
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading.Tasks;
+@using System.Text.Json;
+@namespace MafiaCity
+@inherits Panel
+
+<style>
+	FirstGameStarting {
+		width: 100%;
+		height: 100%;
+		transition: all 3s sin-ease-in;
+		transform: rotateX(100%);
+		opacity:0;
+		z-index:9999;
+		order:9999;
+		background-color:black;
+		justify-content:center;
+		align-content:center;
+		align-items:center;
+		align-self:center;
+		position:absolute;
+		flex-direction:column;
+
+		&.Open{
+			transform: rotateX(0%);
+			opacity:1;
+		}
+
+		&.Close{
+			transform: rotateX(100%);
+			opacity: 0;
+		}
+		
+		.CloseButton{
+			position: absolute;
+			right: 0%;
+			height: 5%;
+			font-size: 12px;
+			font-family: Tahoma;
+			font-weight:1000;
+			text-shadow: none;
+			z-index: 99999;
+		}
+
+		.Boss {
+			width: 15%;
+			height: 34%;
+			background: url('@(BossEntity.bossInfo["The Godfather"].image)');
+			background-repeat: no-repeat;
+			background-size: cover;
+		}
+
+		.Section{
+			text-align:center;
+			width:100%;
+			flex-direction:column;
+			justify-content: center;
+			align-content: center;
+			align-items: center;
+			align-self: center;
+			margin-bottom:10%;
+			margin-top:2%;
+
+			.Message{
+				font-size: 18px;
+				font-family: Candara;
+				font-color: rgba(255,255,255,0.8);
+				margin:10px;
+				text-shadow:0 0 4px rgba(1,1,1,1);
+			}
+		}
+
+	}
+</style>
+
+<div class="Boss"></div>
+<div class="Section">
+	<div class="Message">@showingMessage</div>
+	@if (!forceWait || message.Length == showingMessage.Length)
+	{
+		<Button style = "margin-bottom:20px;" @onclick =@(() => UpdateInfo()) class="button"> @buttonMessage</Button>
+	}
+</div>
+
+@code {
+	public static FirstGameStarting? Menu;
+
+	string message = "";
+	string showingMessage = "";
+	string buttonMessage = "";
+	bool forceWait = false;
+	float frametime = 0;
+	int stage = 0;
+
+	public static void OpenMenu()
+	{
+		HUD.CloseOtherMenus(typeof(FirstGameStarting));
+
+		if (Menu is null)
+		{
+			Menu = Game.ActiveScene.GetComponentInChildren<HUD>().Panel.AddChild<FirstGameStarting>();
+			MusicManager.StopAll();
+			Timer.Simple(4f, () =>Menu.UpdateInfo());
+
+			Timer.Simple(0.01f, () =>
+			{
+				(Menu as Panel).SetClass("Open", true);
+			});
+		}
+	}
+
+	public void CloseMenu()
+	{
+		if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+		{
+			(Menu as Panel).RemoveClass("Open");
+			(Menu as Panel).SetClass("Close", true);
+
+			Timer.Simple(0.01f, () =>
+			{
+				if (Menu is not null && Menu is Panel && (Menu as Panel).IsValid())
+				{
+					Menu.Delete();
+					Menu = null;
+				}
+			});
+		}
+	}
+
+	public void UpdateInfo()
+	{
+		if (stage == 0)
+		{
+			this.message = "Terry, my son, you have grown and become stronger. You have been a part of our family for years, faced countless conflicts, fought and battled...";
+			this.buttonMessage = "I'm Listening Don";
+
+			if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+				MusicManager.dialogsound.Stop();
+
+			MusicManager.dialogsound = Sound.Play($"sounds/vo/21.sound");
+
+		}
+		else if (stage == 1)
+		{
+			this.message = "My child, I have grown old now, and it seems that I have only ten years left to live. I am giving you the leadership of this family from now on.";
+			this.buttonMessage = "Don, is that even possible?..";
+
+			if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+				MusicManager.dialogsound.Stop();
+
+			MusicManager.dialogsound = Sound.Play($"sounds/vo/22.sound");
+		}
+		else if (stage == 2)
+		{
+			this.message = "The fact is, we've been in an agreement with our enemies for a long time, but yesterday's attack crossed our line, we need to hold them, my son. Otherwise, our family can not survive like this.";
+			this.buttonMessage = "Command me, Don.";
+
+			if (MusicManager.dialogsound != null && MusicManager.dialogsound.IsPlaying)
+				MusicManager.dialogsound.Stop();
+
+			MusicManager.dialogsound = Sound.Play($"sounds/vo/23.sound");
+		}
+		else if (stage == 3)
+		{
+			this.message = "";
+			this.buttonMessage = "";
+			MusicManager.SwitchActionMusic("hit13");
+			MafiaCityGame.paused = false;
+
+			Timer.Simple(10f, () =>
+			{
+				CloseMenu();
+				MusicManager.SwitchMainMusic();
+				Timer.Simple(2f, () =>DialogMenu.CreateDialog("The Godfather", "Welcome to the family, my nephew. Your first duty is to work hard and save some money. Then you can buy yourself a place. (To do that, click on the money icon on the right and earn some cash, then click on the hat icon and say buy a place.)", "Okay Don!", "1", false, true, true));
+				MafiaCityGame.AutoSave();
+			});
+		}
+
+		this.forceWait = true;
+		this.showingMessage = "";
+		stage++;
+	}
+
+	public override void Tick()
+	{
+		base.Tick();
+		
+		frametime += (float)PerformanceStats.FrameTime;
+
+		if (message.Length != 0 && frametime > 0.05f && Time.Now % Game.Random.Float(0.1f, 1f) < 0.25f && message.Length != showingMessage.Length) //ChatGPT style
+		{
+			showingMessage += message[showingMessage.Length];
+			frametime = 0;
+		}
+	}
+	protected override int BuildHash()
+	{
+		return HashCode.Combine(showingMessage);
+	}
+}
